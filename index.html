@@ -105,9 +105,9 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Riftbound Logger</h1>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">Draven</span>
+              <span id="header-legend-badge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">Draven</span>
             </div>
-            <p class="text-[11px] text-gray-400 font-medium">Glorious Executioner • Fury / Chaos</p>
+            <p id="header-legend-subtitle" class="text-[11px] text-gray-400 font-medium">Draven, Glorious Executioner • Fury / Chaos</p>
           </div>
         </div>
 
@@ -162,40 +162,56 @@
     <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
 
       <!-- ========================================================= -->
-      <!-- TAB 1: TONIGHT'S GOALS                                    -->
+      <!-- TAB 1: ROUNDS LOGGER (Includes Collapsible Goals)         -->
       <!-- ========================================================= -->
-      <section id="tab-goals" class="space-y-3.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-white">Tonight's Process Goals</h2>
-            <p class="text-xs text-gray-400">Tap each focus area as you execute it across rounds</p>
-          </div>
-          <span id="goals-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
-            0 of 4 Done
-          </span>
-        </div>
-
-        <!-- Goal Cards Container -->
-        <div id="goals-list" class="space-y-3"></div>
-
-        <!-- Quick Draven Reminder Banner -->
-        <div class="rounded-2xl bg-gradient-to-r from-rose-950/50 via-[#1C1E24] to-amber-950/30 border border-rose-500/25 p-3.5 flex items-start gap-3">
-          <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-amber-400 mt-0.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      <section id="tab-rounds" class="space-y-4">
+        <!-- Collapsible Tonight's Goals Card -->
+        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl overflow-hidden">
+          <button
+            id="btn-toggle-goals-panel"
+            type="button"
+            class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#252830]/60 transition-colors cursor-pointer"
+          >
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white flex items-center gap-2">
+                  <span>Tonight's Process Goals</span>
+                  <span id="goals-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    0 / 4 Done
+                  </span>
+                </div>
+                <p class="text-[11px] text-gray-400">Tap to expand & check off nightly focus targets</p>
+              </div>
+            </div>
+            <svg id="goals-chevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
             </svg>
-          </div>
-          <div class="text-xs leading-relaxed text-gray-300">
-            <span class="font-bold text-white block mb-0.5">Pre-Combat Discipline Check:</span>
-            Draven only draws when your unit <span class="text-amber-400 font-semibold">wins and survives</span>. Before moving onto a Battlefield, count enemy open Runes and confirm you hold a Reaction (<span class="text-rose-400 font-medium">Spinning Axe, Edge of Night, Rebuke, Switcheroo</span>).
+          </button>
+
+          <div id="goals-panel-body" class="hidden px-3.5 pb-3.5 pt-1 border-t border-[#2E323D]/70 space-y-2.5">
+            <!-- Goal Cards Container -->
+            <div id="goals-list" class="space-y-2 pt-1.5"></div>
+
+            <!-- Quick Draven Reminder Banner -->
+            <div class="rounded-xl bg-gradient-to-r from-rose-950/50 via-[#121316] to-amber-950/30 border border-rose-500/25 p-3 flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-amber-400 mt-0.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <div class="text-[11px] leading-relaxed text-gray-300">
+                <span class="font-bold text-white block mb-0.5">Pre-Combat Discipline Check:</span>
+                Draven only draws when your unit <span class="text-amber-400 font-semibold">wins and survives</span>. Count enemy open Runes and confirm you hold a Reaction (<span class="text-rose-400 font-medium">Spinning Axe, Edge of Night, Rebuke, Switcheroo</span>).
+              </div>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- ========================================================= -->
-      <!-- TAB 2: ROUNDS LOGGER                                      -->
-      <!-- ========================================================= -->
-      <section id="tab-rounds" class="hidden space-y-4">
         <!-- Round Selector Bar -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="round-tabs-bar">
           <!-- Populated dynamically -->
@@ -204,6 +220,97 @@
         <!-- Active Round Form Container -->
         <div id="round-form-container" class="space-y-4">
           <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: DECKLIST TXT EDITOR                                -->
+      <!-- ========================================================= -->
+      <section id="tab-decklist" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Active Decklist (.txt)</h2>
+            <p class="text-xs text-gray-400">Edits auto-update Round sideboard chips & Battlefields</p>
+          </div>
+          <span id="decklist-sync-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+            Synced
+          </span>
+        </div>
+
+        <!-- Live Section Counts Summary Strip -->
+        <div class="grid grid-cols-4 gap-1.5 bg-[#1C1E24] p-2 rounded-2xl border border-[#2E323D]" id="decklist-counts-bar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Import / Export / Copy / Reset Action Bar -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span>Import .txt</span>
+            <input type="file" id="input-import-decklist-txt" accept=".txt,text/plain" class="hidden" />
+          </label>
+
+          <button
+            id="btn-export-decklist-txt"
+            type="button"
+            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Export .txt</span>
+          </button>
+
+          <button
+            id="btn-copy-decklist-txt"
+            type="button"
+            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span>Copy .txt</span>
+          </button>
+
+          <button
+            id="btn-reset-decklist"
+            type="button"
+            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>Reset Default List</span>
+          </button>
+        </div>
+
+        <!-- Monospace Textarea Decklist Editor -->
+        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Riftbound Decklist Format</span>
+            <span class="text-[11px] text-gray-500 font-mono">UTF-8 .txt</span>
+          </div>
+          <textarea
+            id="decklist-textarea"
+            rows="22"
+            spellcheck="false"
+            placeholder="Legend:&#10;1 Draven, Glorious Executioner&#10;&#10;Champion:&#10;1 Draven, Showboat&#10;&#10;MainDeck:&#10;..."
+            class="w-full bg-[#0E1013] border border-[#2E323D] focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-gray-100 placeholder-gray-600 focus:outline-none leading-relaxed resize-y"
+          ></textarea>
+
+          <button
+            id="btn-apply-decklist"
+            type="button"
+            class="w-full h-11 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-xs shadow-md shadow-rose-950/40 flex items-center justify-center gap-2 tap-scale transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>Apply & Update App</span>
+          </button>
         </div>
       </section>
 
@@ -346,25 +453,25 @@
       <div class="grid grid-cols-3 gap-2">
         <button
           type="button"
-          data-tab="goals"
-          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale bg-rose-500/15 text-rose-400 border border-rose-500/30"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span class="text-[11px] font-bold tracking-tight">Goals</span>
-        </button>
-
-        <button
-          type="button"
           data-tab="rounds"
-          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
+          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale bg-rose-500/15 text-rose-400 border border-rose-500/30"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
-          <span class="text-[11px] font-bold tracking-tight">Rounds (1–4)</span>
+          <span class="text-[11px] font-bold tracking-tight">Rounds</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="decklist"
+          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <span class="text-[11px] font-bold tracking-tight">Decklist</span>
         </button>
 
         <button
@@ -429,12 +536,52 @@
   <script>
     /**
      * Riftbound Match Logger — Draven, Glorious Executioner
-     * Self-contained localStorage persistence, tactile radio groups, and formatted Keep export.
+     * Self-contained localStorage persistence, dynamic .txt decklist parser, tactile radio groups, and formatted Keep export.
      */
 
     const STORAGE_KEY = 'riftbound_draven_logger_v1';
 
-    // Domain Constants tailored to user's Draven list & post-Radiance S/A-tier meta
+    // Default Riftbound Decklist Text
+    const DEFAULT_DECKLIST_TEXT = `Legend:
+1 Draven, Glorious Executioner
+
+Champion:
+1 Draven, Showboat
+
+MainDeck:
+3 Bedeviling Stranger
+3 Boots of Swiftness
+2 Edge of Night
+3 Evelynn, Entrancing
+3 Ferrous Forerunner
+2 Gust
+3 Kai'Sa, Survivor
+3 Pyke, Returned
+3 Rebuke
+3 Reckless Innovator
+3 Spinning Axe
+2 Switcheroo
+3 Tideturner
+3 Vex, Apathetic
+
+Battlefields:
+1 Amateur Recital
+1 Bandle Scouts' Academy
+1 Forge of the Fluft
+
+Runes:
+8 Chaos Rune
+4 Fury Rune
+
+Sideboard:
+2 Abandon
+1 Against the Odds
+2 An Offer You Can't Refuse
+2 Falling Star
+1 Hard Bargain
+2 Star-Crossed`;
+
+    // Domain Constants tailored to post-Radiance S/A-tier meta
     const TOP_META_LEGENDS = [
       'Vex', 'Lillia', 'Irelia', 'Kennen',
       'Rengar', 'Sett', 'Fiora', 'Azir',
@@ -442,51 +589,131 @@
       'LeBlanc', 'Other'
     ];
 
-    const OUT_CARDS = [
-      { name: 'Boots of Swiftness', max: 3 },
-      { name: 'Edge of Night', max: 2 },
-      { name: 'Gust', max: 2 },
-      { name: 'Switcheroo', max: 2 },
-      { name: 'Vex, Apathetic', max: 3 },
-      { name: 'Pyke, Returned', max: 3 },
-      { name: 'Reckless Innovator', max: 3 },
-      { name: 'Bedeviling Stranger', max: 3 }
-    ];
+    /**
+     * Parse standard Riftbound .txt decklist format into structured card pools & counts.
+     * Supports sections: Legend:, Champion:, MainDeck:, Battlefields:, Runes:, Sideboard:
+     */
+    function parseRiftboundDecklist(rawText) {
+      const parsed = {
+        legend: [],
+        champion: [],
+        mainDeck: [],
+        battlefields: [],
+        runes: [],
+        sideboard: []
+      };
 
-    const IN_CARDS = [
-      { name: 'Falling Star', max: 2 },
-      { name: 'Star-Crossed', max: 2 },
-      { name: 'Abandon', max: 2 },
-      { name: 'An Offer You Can\'t Refuse', max: 2 },
-      { name: 'Against the Odds', max: 1 },
-      { name: 'Hard Bargain', max: 1 },
-      { name: 'Ravenbloom Prefect', max: 3 },
-      { name: 'Decree of Rage', max: 2 }
-    ];
+      let currentSection = null;
+      const lines = (rawText || '').split(/\r?\n/);
 
-    const ALL_DRAVEN_CARDS = [
-      'Draven, Showboat',
-      'Kai\'Sa, Survivor',
-      'Evelynn, Entrancing',
-      'Pyke, Returned',
-      'Vex, Apathetic',
-      'Ferrous Forerunner',
-      'Reckless Innovator',
-      'Bedeviling Stranger',
-      'Tideturner',
-      'Spinning Axe',
-      'Rebuke',
-      'Gust',
-      'Switcheroo',
-      'Boots of Swiftness',
-      'Edge of Night',
-      'Falling Star',
-      'Star-Crossed',
-      'Abandon',
-      'An Offer You Can\'t Refuse',
-      'Ravenbloom Prefect',
-      'Decree of Rage'
-    ];
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        // Check section headers (case-insensitive)
+        const headerMatch = trimmed.match(/^(legend|champion|maindeck|main deck|battlefields|runes|sideboard)\s*:?\s*$/i);
+        if (headerMatch) {
+          const key = headerMatch[1].toLowerCase().replace(/\s+/g, '');
+          if (key === 'legend') currentSection = 'legend';
+          else if (key === 'champion') currentSection = 'champion';
+          else if (key === 'maindeck') currentSection = 'mainDeck';
+          else if (key === 'battlefields') currentSection = 'battlefields';
+          else if (key === 'runes') currentSection = 'runes';
+          else if (key === 'sideboard') currentSection = 'sideboard';
+          return;
+        }
+
+        if (!currentSection) return;
+
+        // Parse "<qty> <Card Name>" or "<qty>x <Card Name>"
+        const cardMatch = trimmed.match(/^(\d+)\s*x?\s+(.+)$/i);
+        if (cardMatch) {
+          const count = Math.max(1, parseInt(cardMatch[1], 10));
+          const name = cardMatch[2].trim();
+          const existing = parsed[currentSection].find(c => c.name.toLowerCase() === name.toLowerCase());
+          if (existing) {
+            existing.max += count;
+          } else {
+            parsed[currentSection].push({ name, max: count });
+          }
+        } else {
+          // Fallback if a card line has no leading number (assume 1 copy)
+          const existing = parsed[currentSection].find(c => c.name.toLowerCase() === trimmed.toLowerCase());
+          if (!existing) {
+            parsed[currentSection].push({ name: trimmed, max: 1 });
+          }
+        }
+      });
+
+      return parsed;
+    }
+
+    // Derived active decklist helpers
+    function getParsedDecklist() {
+      return parseRiftboundDecklist(state.decklistText || DEFAULT_DECKLIST_TEXT);
+    }
+
+    function getOutCardPool(parsed) {
+      // Champion + MainDeck cards are eligible to board OUT
+      const pool = [];
+      [...parsed.champion, ...parsed.mainDeck].forEach(item => {
+        const existing = pool.find(p => p.name.toLowerCase() === item.name.toLowerCase());
+        if (existing) {
+          existing.max += item.max;
+        } else {
+          pool.push({ name: item.name, max: item.max });
+        }
+      });
+      return pool;
+    }
+
+    function getInCardPool(parsed) {
+      return parsed.sideboard.map(item => ({ name: item.name, max: item.max }));
+    }
+
+    function getAllDeckCardsList(parsed) {
+      const names = [];
+      [...parsed.champion, ...parsed.mainDeck, ...parsed.sideboard].forEach(item => {
+        if (!names.includes(item.name)) names.push(item.name);
+      });
+      return names;
+    }
+
+    function getActiveLegendName(parsed) {
+      if (parsed.legend.length > 0) return parsed.legend[0].name;
+      if (parsed.champion.length > 0) return parsed.champion[0].name;
+      return 'Draven, Glorious Executioner';
+    }
+
+    // Prune any round sideboard selections that no longer exist or exceed updated copy counts
+    function pruneRoundsAgainstDecklist() {
+      const parsed = getParsedDecklist();
+      const outPool = getOutCardPool(parsed);
+      const inPool = getInCardPool(parsed);
+
+      const outMapMax = new Map(outPool.map(c => [c.name, c.max]));
+      const inMapMax = new Map(inPool.map(c => [c.name, c.max]));
+
+      state.rounds.forEach(r => {
+        r.sbOut = normalizeSideboardMap(r.sbOut);
+        Object.keys(r.sbOut).forEach(cardName => {
+          if (!outMapMax.has(cardName)) {
+            delete r.sbOut[cardName];
+          } else if (r.sbOut[cardName] > outMapMax.get(cardName)) {
+            r.sbOut[cardName] = outMapMax.get(cardName);
+          }
+        });
+
+        r.sbIn = normalizeSideboardMap(r.sbIn);
+        Object.keys(r.sbIn).forEach(cardName => {
+          if (!inMapMax.has(cardName)) {
+            delete r.sbIn[cardName];
+          } else if (r.sbIn[cardName] > inMapMax.get(cardName)) {
+            r.sbIn[cardName] = inMapMax.get(cardName);
+          }
+        });
+      });
+    }
 
     const GOALS_CONFIG = [
       {
@@ -582,8 +809,10 @@
       return {
         eventName: 'Nexus Night',
         eventDate: getTodayDateString(),
-        activeTab: 'goals',
+        activeTab: 'rounds',
+        goalsExpanded: false,
         activeRoundIndex: 0,
+        decklistText: DEFAULT_DECKLIST_TEXT,
         goals: {
           goal_blind_showdowns: false,
           goal_fury_gear: false,
@@ -621,9 +850,16 @@
               sbIn: normalizeSideboardMap(r.sbIn)
             }))
           : def.rounds;
+        // Migrate legacy 'goals' activeTab to 'rounds'
+        const validTabs = ['rounds', 'decklist', 'summary'];
+        const safeTab = validTabs.includes(parsed.activeTab) ? parsed.activeTab : 'rounds';
         return {
           ...def,
           ...parsed,
+          activeTab: safeTab,
+          decklistText: typeof parsed.decklistText === 'string' && parsed.decklistText.trim()
+            ? parsed.decklistText
+            : DEFAULT_DECKLIST_TEXT,
           goals: { ...def.goals, ...(parsed.goals || {}) },
           summary: { ...def.summary, ...(parsed.summary || {}) },
           rounds: normalizedRounds
@@ -706,7 +942,19 @@
       document.getElementById('stat-goals').textContent = `${completedGoals} / 4`;
       const goalsBadge = document.getElementById('goals-badge');
       if (goalsBadge) {
-        goalsBadge.textContent = `${completedGoals} of 4 Done`;
+        goalsBadge.textContent = `${completedGoals} / 4 Done`;
+      }
+
+      // Sync Header Legend Identity from active Decklist
+      const parsedDeck = getParsedDecklist();
+      const fullLegend = getActiveLegendName(parsedDeck);
+      const shortLegend = fullLegend.split(',')[0].trim() || 'Draven';
+      const badgeEl = document.getElementById('header-legend-badge');
+      const subEl = document.getElementById('header-legend-subtitle');
+      if (badgeEl) badgeEl.textContent = shortLegend;
+      if (subEl) {
+        const runesSummary = parsedDeck.runes.map(r => `${r.max} ${r.name.replace(/\s*Rune$/i, '')}`).join(' / ');
+        subEl.textContent = runesSummary ? `${fullLegend} • ${runesSummary}` : fullLegend;
       }
     }
 
@@ -715,8 +963,8 @@
       saveState();
 
       // Toggle Sections
-      document.getElementById('tab-goals').classList.toggle('hidden', tabName !== 'goals');
       document.getElementById('tab-rounds').classList.toggle('hidden', tabName !== 'rounds');
+      document.getElementById('tab-decklist').classList.toggle('hidden', tabName !== 'decklist');
       document.getElementById('tab-summary').classList.toggle('hidden', tabName !== 'summary');
 
       // Update Nav Buttons
@@ -732,16 +980,32 @@
       });
 
       if (tabName === 'rounds') {
+        renderGoals();
         renderRoundTabs();
         renderActiveRound();
+      } else if (tabName === 'decklist') {
+        renderDecklistTab();
       } else if (tabName === 'summary') {
         renderSummaryTab();
       }
     }
 
     // =========================================================
-    // TAB 1: TONIGHT'S GOALS RENDERER
+    // COLLAPSIBLE TONIGHT'S GOALS RENDERER
     // =========================================================
+    function syncGoalsPanelVisibility() {
+      const body = document.getElementById('goals-panel-body');
+      const chevron = document.getElementById('goals-chevron');
+      if (!body || !chevron) return;
+      if (state.goalsExpanded) {
+        body.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
     function renderGoals() {
       const container = document.getElementById('goals-list');
       container.innerHTML = '';
@@ -1023,31 +1287,31 @@
         options: [
           { label: '1st (On Play)', value: '1st' },
           { label: '2nd (On Draw)', value: '2nd' }
-        ],
-        currentValue: r.playDraw,
-        onChange: (val) => {
-          r.playDraw = val;
-          saveState();
-          renderActiveRound();
-        }
-      }));
-      outcomeCard.appendChild(pdBlock);
-
-      container.appendChild(outcomeCard);
-
-      // 3. BATTLEFIELD & HOLD TRACKING RADIO GROUPS
+      // 3. BATTLEFIELD & HOLD TRACKING RADIO GROUPS (Dynamic from active Decklist Battlefields)
+      const parsedDeck = getParsedDecklist();
       const bfCard = document.createElement('div');
       bfCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
 
       const bfSelectBlock = document.createElement('div');
-      bfSelectBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Going-First Battlefield Used</label>`;
+      bfSelectBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Battlefield Played On</label>`;
+
+      const deckBattlefields = parsedDeck.battlefields.map(b => {
+        // Shorten long Battlefield names nicely for compact mobile pill display while preserving full value
+        const shortLabel = b.name.length > 18 ? b.name.split(' ').slice(0, 2).join(' ') : b.name;
+        return { label: shortLabel, value: b.name };
+      });
+
+      const bfOptions = deckBattlefields.length > 0
+        ? [...deckBattlefields, { label: 'Opp BF', value: 'Opponent Battlefield' }]
+        : [
+            { label: 'Grove Willow', value: 'Grove of the God-Willow' },
+            { label: 'Amateur Recital', value: 'Amateur Recital' },
+            { label: 'Opp BF', value: 'Opponent Battlefield' }
+          ];
+
       bfSelectBlock.appendChild(createRadioGroup({
         name: `bf_${r.id}`,
-        options: [
-          { label: 'Grove Willow', value: 'Grove of the God-Willow' },
-          { label: 'Amateur Recital', value: 'Amateur Recital' },
-          { label: 'Other', value: 'Other' }
-        ],
+        options: bfOptions,
         currentValue: r.battlefield,
         onChange: (val) => {
           r.battlefield = val;
@@ -1132,20 +1396,10 @@
         row.querySelector('[data-action="dec"]').addEventListener('click', () => {
           r[item.key] = Math.max(0, (Number(r[item.key]) || 0) - 1);
           saveState();
-          renderActiveRound();
-        });
-        row.querySelector('[data-action="inc"]').addEventListener('click', () => {
-          r[item.key] = (Number(r[item.key]) || 0) + 1;
-          saveState();
-          renderActiveRound();
-        });
+      // 5. SIDEBOARD QUICK-PICKER CHIPS (Dynamic from Active Decklist)
+      const dynamicOutCards = getOutCardPool(parsedDeck);
+      const dynamicInCards = getInCardPool(parsedDeck);
 
-        countersCard.appendChild(row);
-      });
-
-      container.appendChild(countersCard);
-
-      // 5. SIDEBOARD QUICK-PICKER CHIPS
       r.sbOut = normalizeSideboardMap(r.sbOut);
       r.sbIn = normalizeSideboardMap(r.sbIn);
       const totalOut = getSideboardTotalCount(r.sbOut);
@@ -1160,69 +1414,79 @@
         </div>
       `;
 
-      // OUT Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0)
+      // OUT Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0 from MainDeck + Champion)
       const outSection = document.createElement('div');
-      outSection.innerHTML = `<label class="block text-xs font-bold text-rose-400 mb-2">Cards OUT (Tap to cycle 1x–3x)</label>`;
+      outSection.innerHTML = `<label class="block text-xs font-bold text-rose-400 mb-2">Cards OUT — MainDeck (Tap to cycle 1x–max)</label>`;
       const outWrap = document.createElement('div');
       outWrap.className = 'flex flex-wrap gap-1.5';
-      OUT_CARDS.forEach(cardObj => {
-        const qty = r.sbOut[cardObj.name] || 0;
-        const selected = qty > 0;
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
-          selected
-            ? 'bg-rose-600/25 text-rose-200 border-rose-500 font-bold'
-            : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
-        }`;
-        chip.innerHTML = selected
-          ? `<span>− ${qty}x ${cardObj.name}</span>`
-          : `<span>${cardObj.name}</span>`;
-        chip.addEventListener('click', () => {
-          const nextQty = qty >= cardObj.max ? 0 : qty + 1;
-          if (nextQty === 0) {
-            delete r.sbOut[cardObj.name];
-          } else {
-            r.sbOut[cardObj.name] = nextQty;
-          }
-          saveState();
-          renderActiveRound();
+
+      if (dynamicOutCards.length === 0) {
+        outWrap.innerHTML = `<span class="text-xs text-gray-500">No MainDeck cards parsed. Check Decklist tab.</span>`;
+      } else {
+        dynamicOutCards.forEach(cardObj => {
+          const qty = r.sbOut[cardObj.name] || 0;
+          const selected = qty > 0;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
+            selected
+              ? 'bg-rose-600/25 text-rose-200 border-rose-500 font-bold'
+              : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
+          }`;
+          chip.innerHTML = selected
+            ? `<span>− ${qty}x ${cardObj.name}</span>`
+            : `<span>${cardObj.name}</span>`;
+          chip.addEventListener('click', () => {
+            const nextQty = qty >= cardObj.max ? 0 : qty + 1;
+            if (nextQty === 0) {
+              delete r.sbOut[cardObj.name];
+            } else {
+              r.sbOut[cardObj.name] = nextQty;
+            }
+            saveState();
+            renderActiveRound();
+          });
+          outWrap.appendChild(chip);
         });
-        outWrap.appendChild(chip);
-      });
+      }
       outSection.appendChild(outWrap);
       sbCard.appendChild(outSection);
 
-      // IN Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0)
+      // IN Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0 from Sideboard)
       const inSection = document.createElement('div');
-      inSection.innerHTML = `<label class="block text-xs font-bold text-emerald-400 mb-2">Cards IN (Tap to cycle 1x–3x)</label>`;
+      inSection.innerHTML = `<label class="block text-xs font-bold text-emerald-400 mb-2">Cards IN — Sideboard (Tap to cycle 1x–max)</label>`;
       const inWrap = document.createElement('div');
       inWrap.className = 'flex flex-wrap gap-1.5';
-      IN_CARDS.forEach(cardObj => {
-        const qty = r.sbIn[cardObj.name] || 0;
-        const selected = qty > 0;
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
-          selected
-            ? 'bg-emerald-600/25 text-emerald-200 border-emerald-500 font-bold'
-            : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
-        }`;
-        chip.innerHTML = selected
-          ? `<span>+ ${qty}x ${cardObj.name}</span>`
-          : `<span>${cardObj.name}</span>`;
-        chip.addEventListener('click', () => {
-          const nextQty = qty >= cardObj.max ? 0 : qty + 1;
-          if (nextQty === 0) {
-            delete r.sbIn[cardObj.name];
-          } else {
-            r.sbIn[cardObj.name] = nextQty;
-          }
-          saveState();
-          renderActiveRound();
+
+      if (dynamicInCards.length === 0) {
+        inWrap.innerHTML = `<span class="text-xs text-gray-500">No Sideboard cards parsed. Add cards under Sideboard: in Decklist tab.</span>`;
+      } else {
+        dynamicInCards.forEach(cardObj => {
+          const qty = r.sbIn[cardObj.name] || 0;
+          const selected = qty > 0;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
+            selected
+              ? 'bg-emerald-600/25 text-emerald-200 border-emerald-500 font-bold'
+              : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
+          }`;
+          chip.innerHTML = selected
+            ? `<span>+ ${qty}x ${cardObj.name}</span>`
+            : `<span>${cardObj.name}</span>`;
+          chip.addEventListener('click', () => {
+            const nextQty = qty >= cardObj.max ? 0 : qty + 1;
+            if (nextQty === 0) {
+              delete r.sbIn[cardObj.name];
+            } else {
+              r.sbIn[cardObj.name] = nextQty;
+            }
+            saveState();
+            renderActiveRound();
+          });
+          inWrap.appendChild(chip);
         });
-        inWrap.appendChild(chip);
-      });
+      }
       inSection.appendChild(inWrap);
       sbCard.appendChild(inSection);
 
@@ -1271,9 +1535,77 @@
     }
 
     // =========================================================
+    // TAB 2: DECKLIST TXT EDITOR RENDERER
+    // =========================================================
+    function updateDecklistCountsBar() {
+      const parsed = getParsedDecklist();
+      const sumQty = arr => arr.reduce((acc, item) => acc + item.max, 0);
+
+      const mainTotal = sumQty(parsed.champion) + sumQty(parsed.mainDeck);
+      const sbTotal = sumQty(parsed.sideboard);
+      const bfTotal = sumQty(parsed.battlefields);
+      const runeTotal = sumQty(parsed.runes);
+
+      const bar = document.getElementById('decklist-counts-bar');
+      if (!bar) return;
+
+      bar.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Main+Ch</span>
+          <span class="text-xs font-extrabold ${mainTotal === 40 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${mainTotal} / 40</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Sideboard</span>
+          <span class="text-xs font-extrabold ${sbTotal <= 10 && sbTotal > 0 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${sbTotal} / 10</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Battlefields</span>
+          <span class="text-xs font-extrabold ${bfTotal === 3 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${bfTotal} / 3</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Runes</span>
+          <span class="text-xs font-extrabold ${runeTotal === 12 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${runeTotal} / 12</span>
+        </div>
+      `;
+    }
+
+    function renderDecklistTab() {
+      const textarea = document.getElementById('decklist-textarea');
+      if (textarea) {
+        textarea.value = state.decklistText || DEFAULT_DECKLIST_TEXT;
+      }
+      updateDecklistCountsBar();
+    }
+
+    function populateCardPresetDropdowns() {
+      const parsed = getParsedDecklist();
+      const cardNames = getAllDeckCardsList(parsed);
+      const mvpSelect = document.getElementById('mvp-preset');
+      const clunkySelect = document.getElementById('clunky-preset');
+      if (!mvpSelect || !clunkySelect) return;
+
+      mvpSelect.innerHTML = '<option value="">Quick Pick...</option>';
+      clunkySelect.innerHTML = '<option value="">Quick Pick...</option>';
+
+      cardNames.forEach(c => {
+        const opt1 = document.createElement('option');
+        opt1.value = c;
+        opt1.textContent = c;
+        mvpSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c;
+        opt2.textContent = c;
+        clunkySelect.appendChild(opt2);
+      });
+    }
+
+    // =========================================================
     // TAB 3: SUMMARY & EXPORT RENDERER
     // =========================================================
     function renderSummaryTab() {
+      populateCardPresetDropdowns();
+
       // Calculate Automated Insights
       let playWins = 0, playTotal = 0;
       let drawWins = 0, drawTotal = 0;
@@ -1356,10 +1688,11 @@
       });
 
       const finalRecord = draws > 0 ? `${wins} - ${losses} - ${draws}` : `${wins} - ${losses}`;
+      const activeLegend = getActiveLegendName(getParsedDecklist());
       const lines = [];
 
       lines.push(`DATE / EVENT: ${state.eventName || 'Nexus Night'} — ${state.eventDate || getTodayDateString()}`);
-      lines.push(`MY DECK: Draven, Glorious Executioner`);
+      lines.push(`MY DECK: ${activeLegend}`);
       lines.push(``);
       lines.push(`## TONIGHT'S GOALS`);
       GOALS_CONFIG.forEach(g => {
@@ -1454,20 +1787,96 @@
         saveState();
       });
 
+      // Collapsible Goals Header Button
+      document.getElementById('btn-toggle-goals-panel').addEventListener('click', () => {
+        state.goalsExpanded = !state.goalsExpanded;
+        saveState();
+        syncGoalsPanelVisibility();
+      });
+
+      // Decklist Tab Listeners
+      const decklistTextarea = document.getElementById('decklist-textarea');
+      decklistTextarea.addEventListener('input', (e) => {
+        state.decklistText = e.target.value;
+        pruneRoundsAgainstDecklist();
+        saveState();
+        updateDecklistCountsBar();
+        const badge = document.getElementById('decklist-sync-badge');
+        if (badge) badge.textContent = 'Synced';
+      });
+
+      document.getElementById('btn-apply-decklist').addEventListener('click', () => {
+        state.decklistText = decklistTextarea.value;
+        pruneRoundsAgainstDecklist();
+        saveState();
+        updateDecklistCountsBar();
+        populateCardPresetDropdowns();
+        showToast('Decklist applied to all rounds!');
+      });
+
+      document.getElementById('btn-copy-decklist-txt').addEventListener('click', () => {
+        copyTextToClipboard(state.decklistText || DEFAULT_DECKLIST_TEXT);
+        showToast('Copied .txt decklist to clipboard!');
+      });
+
+      document.getElementById('btn-export-decklist-txt').addEventListener('click', () => {
+        try {
+          const parsed = getParsedDecklist();
+          const legendSlug = getActiveLegendName(parsed)
+            .split(',')[0]
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-') || 'riftbound';
+          const textContent = state.decklistText || DEFAULT_DECKLIST_TEXT;
+          const dataStr = 'data:text/plain;charset=utf-8,' + encodeURIComponent(textContent);
+          const dlAnchor = document.createElement('a');
+          dlAnchor.setAttribute('href', dataStr);
+          dlAnchor.setAttribute('download', `${legendSlug}-decklist.txt`);
+          document.body.appendChild(dlAnchor);
+          dlAnchor.click();
+          dlAnchor.remove();
+          showToast(`Exported ${legendSlug}-decklist.txt!`);
+        } catch (err) {
+          showToast('Failed to export .txt file');
+        }
+      });
+
+      document.getElementById('input-import-decklist-txt').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '').trim();
+          if (!text) {
+            showToast('Selected .txt file is empty');
+            return;
+          }
+          state.decklistText = text;
+          decklistTextarea.value = text;
+          pruneRoundsAgainstDecklist();
+          saveState();
+          updateDecklistCountsBar();
+          populateCardPresetDropdowns();
+          showToast('Imported .txt decklist & updated rounds!');
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-reset-decklist').addEventListener('click', () => {
+        state.decklistText = DEFAULT_DECKLIST_TEXT;
+        decklistTextarea.value = DEFAULT_DECKLIST_TEXT;
+        pruneRoundsAgainstDecklist();
+        saveState();
+        updateDecklistCountsBar();
+        populateCardPresetDropdowns();
+        showToast('Restored default Draven list!');
+      });
+
       // Populate Card Dropdown Presets in Summary Tab
+      populateCardPresetDropdowns();
       const mvpSelect = document.getElementById('mvp-preset');
       const clunkySelect = document.getElementById('clunky-preset');
-      ALL_DRAVEN_CARDS.forEach(c => {
-        const opt1 = document.createElement('option');
-        opt1.value = c;
-        opt1.textContent = c;
-        mvpSelect.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = c;
-        opt2.textContent = c;
-        clunkySelect.appendChild(opt2);
-      });
 
       mvpSelect.addEventListener('change', (e) => {
         if (e.target.value) {
@@ -1587,21 +1996,25 @@
       });
 
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        const preservedDecklist = state.decklistText || DEFAULT_DECKLIST_TEXT;
         state = getDefaultState();
+        state.decklistText = preservedDecklist;
         saveState();
         eventNameInput.value = state.eventName;
         eventDateInput.value = state.eventDate;
+        syncGoalsPanelVisibility();
         renderGoals();
-        switchTab('goals');
+        switchTab('rounds');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-        showToast('Cleared for a fresh Nexus Night!');
+        showToast('Cleared rounds for a fresh Nexus Night!');
       });
 
       // Initial Render
+      syncGoalsPanelVisibility();
       renderGoals();
       updateHeaderStats();
-      switchTab(state.activeTab || 'goals');
+      switchTab(state.activeTab || 'rounds');
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
