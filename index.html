@@ -3,2021 +3,2299 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#121316" />
+  <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Riftbound Match Logger — Draven</title>
-
-  <!-- Google Fonts: Inter & Cinzel for subtle Noxus flair -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Cinzel', 'serif'],
-          },
-          colors: {
-            noxus: {
-              bg: '#121316',
-              surface: '#1C1E24',
-              elevated: '#252830',
-              border: '#2E323D',
-              crimson: '#E11D48',
-              crimsonDark: '#9F1239',
-              gold: '#F59E0B',
-              goldDark: '#B45309',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    /* Custom scrollbar & mobile tap optimizations */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    /* ==========================================================================
+       SELF-CONTAINED DARK-MODE NOXUS UI (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-root: #0a0b0e;
+      --bg-app: #111318;
+      --bg-surface: #181b22;
+      --bg-elevated: #21252f;
+      --bg-input: #0e1014;
+      --border: #2b303d;
+      --border-strong: #3c4354;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --crimson: #e11d48;
+      --crimson-hover: #f43f5e;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --crimson-border: rgba(225, 29, 72, 0.45);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --gold-border: rgba(245, 158, 11, 0.45);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --sky: #38bdf8;
     }
 
-    body {
-      background-color: #0B0C0E;
-      color: #F3F4F6;
-      font-family: 'Inter', sans-serif;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-root);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: contain;
     }
 
-    /* Hide scrollbars on horizontal pill bars while maintaining scroll */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    /* Custom date input icon styling for dark mode */
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      border-left: 1px solid rgba(43, 48, 61, 0.65);
+      border-right: 1px solid rgba(43, 48, 61, 0.65);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 19, 24, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      padding: 1.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-surface);
+      border-radius: 8.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--crimson);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .legend-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--crimson-soft);
+      color: #fb7185;
+      border: 1px solid var(--crimson-border);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #34d399;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-sm {
+      width: 100%;
+      height: 36px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-sm:focus {
+      border-color: var(--gold);
+    }
+
     input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) brightness(0.8);
+      filter: invert(1) brightness(0.85);
       cursor: pointer;
     }
 
-    /* Subtle Noxus top accent glow */
-    .noxus-glow {
-      box-shadow: 0 -2px 24px rgba(225, 29, 72, 0.14);
+    /* Live KPI Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
-    /* Smooth transitions */
-    .tap-scale:active {
+    .stat-box {
+      background: rgba(14, 16, 20, 0.7);
+      border-radius: 8px;
+      padding: 4px 4px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    .text-gold { color: #fbbf24; }
+    .text-emerald { color: #34d399; }
+    .text-crimson { color: #fb7185; }
+
+    /* 6-Tab Navigation Strip (Round 1, Round 2, Round 3, Round 4, Summary, Decklist) */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border-radius: 9px;
+      height: 38px;
+      padding: 0 2px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border-color: #fb7185;
+      box-shadow: 0 2px 10px rgba(225, 29, 72, 0.35);
+    }
+
+    .tab-btn.active.tab-special {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    .tab-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .tab-dot.win { background: #34d399; }
+    .tab-dot.loss { background: #fb7185; }
+    .tab-dot.draw { background: #fbbf24; }
+
+    /* Main Content Container */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #d1d5db;
+      margin: 0;
+    }
+
+    .card-title-gold { color: #fbbf24; }
+    .card-title-crimson { color: #fb7185; }
+    .card-title-emerald { color: #34d399; }
+
+    /* Collapsible Tonight's Goals */
+    .goals-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .goals-toggle-btn {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .goals-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .goals-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .goals-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #fbbf24;
+      border: 1px solid var(--gold-border);
+      margin-left: 6px;
+    }
+
+    .goals-body {
+      padding: 4px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .goal-item {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .goal-item.checked {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--emerald-border);
+    }
+
+    .goal-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #4b5563;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: transparent;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .goal-item.checked .goal-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #06281e;
+    }
+
+    .goal-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .goal-item.checked .goal-title {
+      color: #6ee7b7;
+      text-decoration: line-through;
+    }
+
+    .goal-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Legend Quick-Pick Pills */
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-chip {
+      appearance: none;
+      font-family: inherit;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #d1d5db;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .legend-chip:active {
+      transform: scale(0.96);
+    }
+
+    .legend-chip.selected {
+      background: var(--crimson);
+      border-color: #fb7185;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    /* Deselectable Radio Button Groups */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e5e7eb;
+      margin-bottom: 7px;
+    }
+
+    .field-hint {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .radio-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .radio-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .radio-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+    .radio-pill {
+      appearance: none;
+      font-family: inherit;
+      min-height: 42px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #d1d5db;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .radio-pill:active {
+      transform: scale(0.96);
+    }
+
+    .radio-pill.selected-gold {
+      background: var(--gold);
+      border-color: #fcd34d;
+      color: #111318;
+      font-weight: 800;
+    }
+
+    .radio-pill.selected-win {
+      background: var(--emerald);
+      border-color: #6ee7b7;
+      color: #052e16;
+      font-weight: 800;
+    }
+
+    .radio-pill.selected-loss {
+      background: var(--crimson);
+      border-color: #fda4af;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .radio-pill.selected-draw {
+      background: #6366f1;
+      border-color: #a5b4fc;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    /* Sideboard Quantity Chips */
+    .sb-chip {
+      appearance: none;
+      font-family: inherit;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .sb-chip:active {
+      transform: scale(0.96);
+    }
+
+    .sb-chip.out-active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: #fecdd3;
+      font-weight: 800;
+    }
+
+    .sb-chip.in-active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+      font-weight: 800;
+    }
+
+    .qty-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    /* Text Inputs & Textareas */
+    .text-input, .text-area, .select-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .text-input:focus, .text-area:focus, .select-input:focus {
+      border-color: var(--gold);
+    }
+
+    .text-area {
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .decklist-editor {
+      width: 100%;
+      min-height: 360px;
+      background: #0b0d10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: #f3f4f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .decklist-editor:focus {
+      border-color: var(--gold);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: #f3f4f6;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.12s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
       transform: scale(0.97);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fb7185;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .btn-danger {
+      background: rgba(159, 18, 57, 0.35);
+      border-color: var(--crimson-border);
+      color: #fda4af;
+    }
+
+    .btn-danger.armed {
+      background: #e11d48;
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Summary Insights */
+    .insight-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .insight-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .insight-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .preview-pre {
+      background: #0a0b0e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: #d1d5db;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 280px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #21252f;
+      border: 1px solid var(--gold-border);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#0B0C0E] text-gray-100 antialiased selection:bg-rose-600 selection:text-white">
-
-  <!-- Mobile-First App Container (Max 480px centered on desktop, full width on mobile) -->
-  <div id="app" class="w-full max-w-[480px] min-h-screen bg-[#121316] flex flex-col relative shadow-2xl border-x border-[#2E323D]/60">
-
-    <!-- STICKY TOP HEADER & LIVE SUMMARY -->
-    <header class="sticky top-0 z-30 bg-[#121316]/95 backdrop-blur-md border-b border-[#2E323D] px-4 pt-3.5 pb-3">
-      <!-- Title Row -->
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2.5">
-          <!-- Draven Spinning Axe SVG Emblem -->
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 p-[1.5px] shadow-md shrink-0">
-            <div class="w-full h-full bg-[#1C1E24] rounded-[10px] flex items-center justify-center">
-              <svg class="w-5 h-5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<body>
+  <div class="app-shell" id="app-root">
+    <!-- ======================================================================
+         STICKY HEADER, LIVE STATS & 6-TAB BAR
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <div class="brand-icon">
+            <div class="brand-icon-inner">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14.5 3.5c3.5 1.5 6 5 6 8.5s-2.5 7-6 8.5c1.5-2.5 2-5.5 2-8.5s-.5-6-2-8.5z"/>
                 <path d="M9.5 3.5c-3.5 1.5-6 5-6 8.5s2.5 7 6 8.5c-1.5-2.5-2-5.5-2-8.5s.5-6 2-8.5z"/>
                 <line x1="12" y1="2" x2="12" y2="22"/>
-                <circle cx="12" cy="12" r="2.5" fill="#F59E0B" stroke="none"/>
+                <circle cx="12" cy="12" r="2.4" fill="#f59e0b" stroke="none"/>
               </svg>
             </div>
           </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Riftbound Logger</h1>
-              <span id="header-legend-badge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">Draven</span>
+          <div style="min-width:0;">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Riftbound Logger</h1>
+              <span class="legend-pill" id="header-legend-pill">Draven</span>
             </div>
-            <p id="header-legend-subtitle" class="text-[11px] text-gray-400 font-medium">Draven, Glorious Executioner • Fury / Chaos</p>
+            <p class="brand-sub" id="header-deck-sub">Draven, Glorious Executioner • 8 Chaos / 4 Fury</p>
           </div>
         </div>
-
-        <!-- Quick Save Status Badge -->
-        <div id="save-indicator" class="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-lg">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="save-badge" id="save-badge">
+          <span class="save-dot"></span>
           <span>Saved</span>
         </div>
       </div>
 
-      <!-- Event Name & Date Inputs -->
-      <div class="grid grid-cols-5 gap-2 mb-3">
-        <div class="col-span-3 relative">
-          <input
-            type="text"
-            id="event-name"
-            placeholder="Event Name"
-            class="w-full h-9 bg-[#1C1E24] border border-[#2E323D] focus:border-amber-500 rounded-xl px-3 text-xs font-semibold text-gray-100 placeholder-gray-500 focus:outline-none transition-colors"
-          />
+      <!-- Event Name & Date -->
+      <div class="event-row">
+        <input type="text" id="input-event-name" class="input-sm" placeholder="Event Name (e.g. Nexus Night)" />
+        <input type="date" id="input-event-date" class="input-sm" />
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-box">
+          <span class="stat-label">Record</span>
+          <span class="stat-val" id="stat-record">0W - 0L</span>
         </div>
-        <div class="col-span-2 relative">
-          <input
-            type="date"
-            id="event-date"
-            class="w-full h-9 bg-[#1C1E24] border border-[#2E323D] focus:border-amber-500 rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:outline-none transition-colors"
-          />
+        <div class="stat-box">
+          <span class="stat-label">Win %</span>
+          <span class="stat-val text-gold" id="stat-winrate">—</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">1st / 2nd</span>
+          <span class="stat-val" id="stat-playdraw">0-0 / 0-0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Goals</span>
+          <span class="stat-val text-emerald" id="stat-goals">0 / 4</span>
         </div>
       </div>
 
-      <!-- Live Stats Pill Bar -->
-      <div class="grid grid-cols-4 gap-1.5 bg-[#1C1E24] p-1.5 rounded-xl border border-[#2E323D]">
-        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Record</span>
-          <span id="stat-record" class="text-xs font-extrabold text-white mt-0.5">0W - 0L</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Win %</span>
-          <span id="stat-winrate" class="text-xs font-extrabold text-amber-400 mt-0.5">—</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Whiffs</span>
-          <span id="stat-whiffs" class="text-xs font-extrabold text-gray-200 mt-0.5">0</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Goals</span>
-          <span id="stat-goals" class="text-xs font-extrabold text-emerald-400 mt-0.5">0 / 4</span>
-        </div>
-      </div>
+      <!-- 6-Tab Navigation Bar -->
+      <nav class="tab-bar" role="tablist" aria-label="Match Logger Tabs">
+        <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="r1" onclick="window.__appSwitchTab('r1')">
+          <span>Round 1</span>
+          <span class="tab-dot" id="dot-r1"></span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="r2" onclick="window.__appSwitchTab('r2')">
+          <span>Round 2</span>
+          <span class="tab-dot" id="dot-r2"></span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="r3" onclick="window.__appSwitchTab('r3')">
+          <span>Round 3</span>
+          <span class="tab-dot" id="dot-r3"></span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="r4" onclick="window.__appSwitchTab('r4')">
+          <span>Round 4</span>
+          <span class="tab-dot" id="dot-r4"></span>
+        </button>
+        <button type="button" class="tab-btn tab-special" data-action="switch-tab" data-tab="summary" onclick="window.__appSwitchTab('summary')">
+          <span>Summary</span>
+          <span class="tab-dot"></span>
+        </button>
+        <button type="button" class="tab-btn tab-special" data-action="switch-tab" data-tab="decklist" onclick="window.__appSwitchTab('decklist')">
+          <span>Decklist</span>
+          <span class="tab-dot"></span>
+        </button>
+      </nav>
     </header>
 
-    <!-- MAIN SCROLLABLE CONTENT AREA -->
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
-
-      <!-- ========================================================= -->
-      <!-- TAB 1: ROUNDS LOGGER (Includes Collapsible Goals)         -->
-      <!-- ========================================================= -->
-      <section id="tab-rounds" class="space-y-4">
-        <!-- Collapsible Tonight's Goals Card -->
-        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl overflow-hidden">
-          <button
-            id="btn-toggle-goals-panel"
-            type="button"
-            class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#252830]/60 transition-colors cursor-pointer"
-          >
-            <div class="flex items-center gap-2.5">
-              <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+    <!-- ======================================================================
+         MAIN SCROLLABLE WORKSPACE
+         ====================================================================== -->
+    <main class="main-content">
+      <!-- COLLAPSIBLE TONIGHT'S GOALS CHECKLIST (Always accessible above rounds) -->
+      <section class="goals-card" id="goals-section">
+        <button type="button" class="goals-toggle-btn" data-action="toggle-goals-panel" onclick="window.__appToggleGoalsPanel()">
+          <div class="goals-toggle-left">
+            <div class="goals-icon-box">✓</div>
+            <div>
+              <div style="font-size:12.5px;font-weight:800;color:#fff;">
+                Tonight's Goals
+                <span class="goals-badge" id="goals-badge">0 / 4 Done</span>
               </div>
-              <div>
-                <div class="text-xs font-bold text-white flex items-center gap-2">
-                  <span>Tonight's Process Goals</span>
-                  <span id="goals-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                    0 / 4 Done
-                  </span>
-                </div>
-                <p class="text-[11px] text-gray-400">Tap to expand & check off nightly focus targets</p>
-              </div>
-            </div>
-            <svg id="goals-chevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-
-          <div id="goals-panel-body" class="hidden px-3.5 pb-3.5 pt-1 border-t border-[#2E323D]/70 space-y-2.5">
-            <!-- Goal Cards Container -->
-            <div id="goals-list" class="space-y-2 pt-1.5"></div>
-
-            <!-- Quick Draven Reminder Banner -->
-            <div class="rounded-xl bg-gradient-to-r from-rose-950/50 via-[#121316] to-amber-950/30 border border-rose-500/25 p-3 flex items-start gap-2.5">
-              <div class="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-amber-400 mt-0.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-              </div>
-              <div class="text-[11px] leading-relaxed text-gray-300">
-                <span class="font-bold text-white block mb-0.5">Pre-Combat Discipline Check:</span>
-                Draven only draws when your unit <span class="text-amber-400 font-semibold">wins and survives</span>. Count enemy open Runes and confirm you hold a Reaction (<span class="text-rose-400 font-medium">Spinning Axe, Edge of Night, Rebuke, Switcheroo</span>).
-              </div>
+              <div style="font-size:11px;color:var(--text-muted);" id="goals-subtitle">Tap to expand & check off nightly focus targets</div>
             </div>
           </div>
-        </div>
-
-        <!-- Round Selector Bar -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="round-tabs-bar">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- Active Round Form Container -->
-        <div id="round-form-container" class="space-y-4">
-          <!-- Populated dynamically -->
-        </div>
+          <span id="goals-chevron" style="color:var(--text-muted);font-size:12px;font-weight:800;">▼</span>
+        </button>
+        <div class="goals-body hidden" id="goals-body"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- TAB 2: DECKLIST TXT EDITOR                                -->
-      <!-- ========================================================= -->
-      <section id="tab-decklist" class="hidden space-y-4">
-        <div class="flex items-start justify-between gap-2">
+      <!-- VIEW 1: ACTIVE ROUND EDITOR (Shared container rendered for r1, r2, r3, r4) -->
+      <section id="view-round" style="display:flex;flex-direction:column;gap:12px;"></section>
+
+      <!-- VIEW 2: SUMMARY & KEEP EXPORT -->
+      <section id="view-summary" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title card-title-gold">Automated Night Audit</h2>
+            <span style="font-size:11px;color:var(--text-muted);" id="summary-active-count">0 Rounds Logged</span>
+          </div>
+          <div class="grid-2" id="summary-insights-grid"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <h2 class="card-title">Post-Mortem & Deck Takeaways</h2>
+
           <div>
-            <h2 class="text-base font-bold text-white">Active Decklist (.txt)</h2>
-            <p class="text-xs text-gray-400">Edits auto-update Round sideboard chips & Battlefields</p>
-          </div>
-          <span id="decklist-sync-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-            Synced
-          </span>
-        </div>
-
-        <!-- Live Section Counts Summary Strip -->
-        <div class="grid grid-cols-4 gap-1.5 bg-[#1C1E24] p-2 rounded-2xl border border-[#2E323D]" id="decklist-counts-bar">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- Import / Export / Copy / Reset Action Bar -->
-        <div class="grid grid-cols-2 gap-2">
-          <label class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-            </svg>
-            <span>Import .txt</span>
-            <input type="file" id="input-import-decklist-txt" accept=".txt,text/plain" class="hidden" />
-          </label>
-
-          <button
-            id="btn-export-decklist-txt"
-            type="button"
-            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            <span>Export .txt</span>
-          </button>
-
-          <button
-            id="btn-copy-decklist-txt"
-            type="button"
-            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-            </svg>
-            <span>Copy .txt</span>
-          </button>
-
-          <button
-            id="btn-reset-decklist"
-            type="button"
-            class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            <span>Reset Default List</span>
-          </button>
-        </div>
-
-        <!-- Monospace Textarea Decklist Editor -->
-        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Riftbound Decklist Format</span>
-            <span class="text-[11px] text-gray-500 font-mono">UTF-8 .txt</span>
-          </div>
-          <textarea
-            id="decklist-textarea"
-            rows="22"
-            spellcheck="false"
-            placeholder="Legend:&#10;1 Draven, Glorious Executioner&#10;&#10;Champion:&#10;1 Draven, Showboat&#10;&#10;MainDeck:&#10;..."
-            class="w-full bg-[#0E1013] border border-[#2E323D] focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-gray-100 placeholder-gray-600 focus:outline-none leading-relaxed resize-y"
-          ></textarea>
-
-          <button
-            id="btn-apply-decklist"
-            type="button"
-            class="w-full h-11 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-xs shadow-md shadow-rose-950/40 flex items-center justify-center gap-2 tap-scale transition-all cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span>Apply & Update App</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- TAB 3: SUMMARY & EXPORT                                   -->
-      <!-- ========================================================= -->
-      <section id="tab-summary" class="hidden space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-white">Night Summary & Post-Mortem</h2>
-          <p class="text-xs text-gray-400">Review automated trends and export your Keep report</p>
-        </div>
-
-        <!-- Automated Insights Card -->
-        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-[#2E323D] pb-2.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-              </svg>
-              Automated Performance Audit
-            </span>
-            <span id="insight-matches-count" class="text-[11px] font-semibold text-gray-400">0 Logged</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5" id="automated-insights-grid">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <!-- Night Reflection Inputs -->
-        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">Deck & Habit Takeaways</h3>
-
-          <!-- MVP Card -->
-          <div>
-            <label class="block text-xs font-semibold text-emerald-400 mb-1.5">MVP Card Tonight</label>
-            <div class="flex gap-2">
-              <select id="mvp-preset" class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:border-emerald-500 focus:outline-none">
+            <label class="field-label" style="color:#34d399;">MVP Card Tonight</label>
+            <div class="grid-2">
+              <select id="select-mvp-preset" class="select-input">
                 <option value="">Quick Pick...</option>
               </select>
-              <input type="text" id="mvp-card" placeholder="Or type card name..." class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-3 text-xs font-medium text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none" />
+              <input type="text" id="input-mvp-card" class="text-input" placeholder="Or type card..." />
             </div>
           </div>
 
-          <!-- Clunkiest Card -->
           <div>
-            <label class="block text-xs font-semibold text-rose-400 mb-1.5">Clunkiest / Deadest Card</label>
-            <div class="flex gap-2">
-              <select id="clunky-preset" class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:border-rose-500 focus:outline-none">
+            <label class="field-label" style="color:#fb7185;">Clunkiest / Deadest Card</label>
+            <div class="grid-2">
+              <select id="select-clunky-preset" class="select-input">
                 <option value="">Quick Pick...</option>
               </select>
-              <input type="text" id="clunky-card" placeholder="Or type card name..." class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-3 text-xs font-medium text-white placeholder-gray-500 focus:border-rose-500 focus:outline-none" />
+              <input type="text" id="input-clunky-card" class="text-input" placeholder="Or type card..." />
             </div>
           </div>
 
-          <!-- #1 Habit to Drill -->
           <div>
-            <label for="habit-drill" class="block text-xs font-semibold text-amber-400 mb-1.5">#1 Habit to Drill This Week</label>
-            <textarea
-              id="habit-drill"
-              rows="2"
-              placeholder="e.g., Hold 2 Runes on T3 instead of tapping out for 3-drop when opponent has open Chaos/Calm..."
-              class="w-full bg-[#121316] border border-[#2E323D] rounded-xl p-3 text-xs text-white placeholder-gray-500 focus:border-amber-500 focus:outline-none resize-none leading-relaxed"
-            ></textarea>
+            <label class="field-label" style="color:#fbbf24;">#1 Habit to Drill This Week</label>
+            <textarea id="input-habit-drill" class="text-area" rows="2" placeholder="e.g., Hold 2 Runes on T3 instead of tapping out when opponent has open Chaos/Calm..."></textarea>
           </div>
         </div>
 
-        <!-- Export & Data Management Actions -->
-        <div class="space-y-2.5 pt-1">
-          <!-- Primary Copy Button -->
-          <button
-            id="btn-copy-report"
-            type="button"
-            class="w-full h-12 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 tap-scale transition-all cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-            </svg>
-            <span>Copy Formatted Keep Report</span>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 class="card-title">Export & Session Controls</h2>
+          <button type="button" class="btn btn-primary" data-action="copy-keep-report" onclick="window.__appCopyKeepReport()">
+            Copy Formatted Keep Report
           </button>
 
-          <!-- Preview Toggle -->
-          <button
-            id="btn-toggle-preview"
-            type="button"
-            class="w-full h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-2 tap-scale transition-colors cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
-            <span id="preview-btn-label">Preview Export Text</span>
+          <button type="button" class="btn" style="width:100%;" data-action="toggle-report-preview" onclick="window.__appToggleReportPreview()">
+            <span id="preview-toggle-label">Preview Export Text</span>
           </button>
 
-          <!-- Collapsible Text Preview Box -->
-          <div id="export-preview-box" class="hidden">
-            <pre id="export-preview-content" class="bg-[#0D0E11] border border-[#2E323D] rounded-xl p-3 text-[11px] font-mono text-gray-300 whitespace-pre-wrap overflow-x-auto max-h-64 leading-relaxed"></pre>
-          </div>
+          <pre id="report-preview-pre" class="preview-pre hidden"></pre>
 
-          <!-- JSON Backup / Import / Reset Row -->
-          <div class="grid grid-cols-3 gap-2 pt-2">
-            <button
-              id="btn-export-json"
-              type="button"
-              class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-              </svg>
-              <span>JSON Out</span>
-            </button>
-
-            <label class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-              </svg>
-              <span>JSON In</span>
+          <div class="grid-3" style="margin-top:4px;">
+            <button type="button" class="btn" data-action="export-json" onclick="window.__appExportJson()">Export JSON</button>
+            <label class="btn" style="cursor:pointer;">
+              <span>Import JSON</span>
               <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
             </label>
-
-            <button
-              id="btn-reset-modal"
-              type="button"
-              class="h-11 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-rose-400 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-              <span>Reset Night</span>
+            <button type="button" class="btn btn-danger" id="btn-reset-night" data-action="reset-night" onclick="window.__appResetNight()">
+              Reset Night
             </button>
           </div>
         </div>
       </section>
 
+      <!-- VIEW 3: DECKLIST .TXT EDITOR -->
+      <section id="view-decklist" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title card-title-gold">Active Decklist (.txt)</h2>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Edits auto-sync Cards OUT, Cards IN &amp; Battlefields</div>
+            </div>
+            <span class="save-badge" id="decklist-sync-pill">Synced</span>
+          </div>
+
+          <!-- Live Section Counts -->
+          <div class="stats-strip" style="margin-bottom:12px;" id="decklist-counts-strip"></div>
+
+          <!-- File & Clipboard Actions -->
+          <div class="grid-2" style="margin-bottom:12px;">
+            <label class="btn" style="cursor:pointer;">
+              <span>Import .txt</span>
+              <input type="file" id="input-import-txt" accept=".txt,text/plain" class="hidden" />
+            </label>
+            <button type="button" class="btn" data-action="export-txt" onclick="window.__appExportTxt()">
+              Export .txt
+            </button>
+            <button type="button" class="btn" data-action="copy-txt" onclick="window.__appCopyTxt()">
+              Copy .txt
+            </button>
+            <button type="button" class="btn btn-danger" data-action="reset-decklist" onclick="window.__appResetDecklist()">
+              Reset Default Decklist
+            </button>
+          </div>
+
+          <textarea
+            id="textarea-decklist"
+            class="decklist-editor"
+            spellcheck="false"
+            placeholder="Legend:&#10;1 Draven, Glorious Executioner&#10;..."
+          ></textarea>
+
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-gold" data-action="apply-decklist" onclick="window.__appApplyDecklist()">
+              Sync &amp; Apply Decklist to Rounds
+            </button>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- FIXED BOTTOM NAVIGATION BAR (Mobile Thumb-Zone) -->
-    <nav class="fixed bottom-0 w-full max-w-[480px] z-30 bg-[#121316]/95 backdrop-blur-md border-t border-[#2E323D] px-3 py-2 noxus-glow">
-      <div class="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          data-tab="rounds"
-          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale bg-rose-500/15 text-rose-400 border border-rose-500/30"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span class="text-[11px] font-bold tracking-tight">Rounds</span>
-        </button>
-
-        <button
-          type="button"
-          data-tab="decklist"
-          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-          </svg>
-          <span class="text-[11px] font-bold tracking-tight">Decklist</span>
-        </button>
-
-        <button
-          type="button"
-          data-tab="summary"
-          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <span class="text-[11px] font-bold tracking-tight">Summary</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
-      <div class="bg-[#252830] border border-amber-500/40 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold whitespace-nowrap">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="toast-message">Copied to clipboard!</span>
-      </div>
-    </div>
-
-    <!-- RESET NIGHT CONFIRMATION MODAL (No browser confirm()) -->
-    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-[360px] bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-5 shadow-2xl space-y-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Reset Tonight's Log?</h3>
-            <p class="text-xs text-gray-400 mt-0.5">This clears all 4 rounds, goals, and notes for a fresh Nexus Night.</p>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button
-            id="btn-cancel-reset"
-            type="button"
-            class="h-11 rounded-xl bg-[#252830] hover:bg-[#2E323D] text-gray-200 font-semibold text-xs cursor-pointer tap-scale"
-          >
-            Cancel
-          </button>
-          <button
-            id="btn-confirm-reset"
-            type="button"
-            class="h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer tap-scale"
-          >
-            Yes, Clear All
-          </button>
-        </div>
-      </div>
-    </div>
-
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Saved!</div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC & STATE MANAGEMENT                      -->
-  <!-- ========================================================= -->
   <script>
-    /**
-     * Riftbound Match Logger — Draven, Glorious Executioner
-     * Self-contained localStorage persistence, dynamic .txt decklist parser, tactile radio groups, and formatted Keep export.
-     */
+    (function () {
+      'use strict';
 
-    const STORAGE_KEY = 'riftbound_draven_logger_v1';
+      var STORAGE_KEY = 'riftbound_match_logger_draven_v2';
 
-    // Default Riftbound Decklist Text
-    const DEFAULT_DECKLIST_TEXT = `Legend:
-1 Draven, Glorious Executioner
+      var DEFAULT_DECKLIST_TEXT = [
+        'Legend:',
+        '1 Draven, Glorious Executioner',
+        '',
+        'Champion:',
+        '1 Draven, Showboat',
+        '',
+        'MainDeck:',
+        '3 Bedeviling Stranger',
+        '3 Boots of Swiftness',
+        '2 Edge of Night',
+        '3 Evelynn, Entrancing',
+        '3 Ferrous Forerunner',
+        '2 Gust',
+        '3 Kai\'Sa, Survivor',
+        '3 Pyke, Returned',
+        '3 Rebuke',
+        '3 Reckless Innovator',
+        '3 Spinning Axe',
+        '2 Switcheroo',
+        '3 Tideturner',
+        '3 Vex, Apathetic',
+        '',
+        'Battlefields:',
+        '1 Amateur Recital',
+        '1 Bandle Scouts\' Academy',
+        '1 Forge of the Fluft',
+        '',
+        'Runes:',
+        '8 Chaos Rune',
+        '4 Fury Rune',
+        '',
+        'Sideboard:',
+        '2 Abandon',
+        '1 Against the Odds',
+        '2 An Offer You Can\'t Refuse',
+        '2 Falling Star',
+        '1 Hard Bargain',
+        '2 Star-Crossed'
+      ].join('\n');
 
-Champion:
-1 Draven, Showboat
+      var META_LEGENDS = [
+        'Vex', 'Lillia', 'Irelia', 'Kennen',
+        'Rengar', 'Sett', 'Fiora', 'Azir',
+        'Nasus', 'Diana', 'Master Yi', 'Rek\'Sai',
+        'LeBlanc', 'Other'
+      ];
 
-MainDeck:
-3 Bedeviling Stranger
-3 Boots of Swiftness
-2 Edge of Night
-3 Evelynn, Entrancing
-3 Ferrous Forerunner
-2 Gust
-3 Kai'Sa, Survivor
-3 Pyke, Returned
-3 Rebuke
-3 Reckless Innovator
-3 Spinning Axe
-2 Switcheroo
-3 Tideturner
-3 Vex, Apathetic
-
-Battlefields:
-1 Amateur Recital
-1 Bandle Scouts' Academy
-1 Forge of the Fluft
-
-Runes:
-8 Chaos Rune
-4 Fury Rune
-
-Sideboard:
-2 Abandon
-1 Against the Odds
-2 An Offer You Can't Refuse
-2 Falling Star
-1 Hard Bargain
-2 Star-Crossed`;
-
-    // Domain Constants tailored to post-Radiance S/A-tier meta
-    const TOP_META_LEGENDS = [
-      'Vex', 'Lillia', 'Irelia', 'Kennen',
-      'Rengar', 'Sett', 'Fiora', 'Azir',
-      'Nasus', 'Diana', 'Master Yi', 'Rek\'Sai',
-      'LeBlanc', 'Other'
-    ];
-
-    /**
-     * Parse standard Riftbound .txt decklist format into structured card pools & counts.
-     * Supports sections: Legend:, Champion:, MainDeck:, Battlefields:, Runes:, Sideboard:
-     */
-    function parseRiftboundDecklist(rawText) {
-      const parsed = {
-        legend: [],
-        champion: [],
-        mainDeck: [],
-        battlefields: [],
-        runes: [],
-        sideboard: []
-      };
-
-      let currentSection = null;
-      const lines = (rawText || '').split(/\r?\n/);
-
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        // Check section headers (case-insensitive)
-        const headerMatch = trimmed.match(/^(legend|champion|maindeck|main deck|battlefields|runes|sideboard)\s*:?\s*$/i);
-        if (headerMatch) {
-          const key = headerMatch[1].toLowerCase().replace(/\s+/g, '');
-          if (key === 'legend') currentSection = 'legend';
-          else if (key === 'champion') currentSection = 'champion';
-          else if (key === 'maindeck') currentSection = 'mainDeck';
-          else if (key === 'battlefields') currentSection = 'battlefields';
-          else if (key === 'runes') currentSection = 'runes';
-          else if (key === 'sideboard') currentSection = 'sideboard';
-          return;
-        }
-
-        if (!currentSection) return;
-
-        // Parse "<qty> <Card Name>" or "<qty>x <Card Name>"
-        const cardMatch = trimmed.match(/^(\d+)\s*x?\s+(.+)$/i);
-        if (cardMatch) {
-          const count = Math.max(1, parseInt(cardMatch[1], 10));
-          const name = cardMatch[2].trim();
-          const existing = parsed[currentSection].find(c => c.name.toLowerCase() === name.toLowerCase());
-          if (existing) {
-            existing.max += count;
-          } else {
-            parsed[currentSection].push({ name, max: count });
-          }
-        } else {
-          // Fallback if a card line has no leading number (assume 1 copy)
-          const existing = parsed[currentSection].find(c => c.name.toLowerCase() === trimmed.toLowerCase());
-          if (!existing) {
-            parsed[currentSection].push({ name: trimmed, max: 1 });
-          }
-        }
-      });
-
-      return parsed;
-    }
-
-    // Derived active decklist helpers
-    function getParsedDecklist() {
-      return parseRiftboundDecklist(state.decklistText || DEFAULT_DECKLIST_TEXT);
-    }
-
-    function getOutCardPool(parsed) {
-      // Champion + MainDeck cards are eligible to board OUT
-      const pool = [];
-      [...parsed.champion, ...parsed.mainDeck].forEach(item => {
-        const existing = pool.find(p => p.name.toLowerCase() === item.name.toLowerCase());
-        if (existing) {
-          existing.max += item.max;
-        } else {
-          pool.push({ name: item.name, max: item.max });
-        }
-      });
-      return pool;
-    }
-
-    function getInCardPool(parsed) {
-      return parsed.sideboard.map(item => ({ name: item.name, max: item.max }));
-    }
-
-    function getAllDeckCardsList(parsed) {
-      const names = [];
-      [...parsed.champion, ...parsed.mainDeck, ...parsed.sideboard].forEach(item => {
-        if (!names.includes(item.name)) names.push(item.name);
-      });
-      return names;
-    }
-
-    function getActiveLegendName(parsed) {
-      if (parsed.legend.length > 0) return parsed.legend[0].name;
-      if (parsed.champion.length > 0) return parsed.champion[0].name;
-      return 'Draven, Glorious Executioner';
-    }
-
-    // Prune any round sideboard selections that no longer exist or exceed updated copy counts
-    function pruneRoundsAgainstDecklist() {
-      const parsed = getParsedDecklist();
-      const outPool = getOutCardPool(parsed);
-      const inPool = getInCardPool(parsed);
-
-      const outMapMax = new Map(outPool.map(c => [c.name, c.max]));
-      const inMapMax = new Map(inPool.map(c => [c.name, c.max]));
-
-      state.rounds.forEach(r => {
-        r.sbOut = normalizeSideboardMap(r.sbOut);
-        Object.keys(r.sbOut).forEach(cardName => {
-          if (!outMapMax.has(cardName)) {
-            delete r.sbOut[cardName];
-          } else if (r.sbOut[cardName] > outMapMax.get(cardName)) {
-            r.sbOut[cardName] = outMapMax.get(cardName);
-          }
-        });
-
-        r.sbIn = normalizeSideboardMap(r.sbIn);
-        Object.keys(r.sbIn).forEach(cardName => {
-          if (!inMapMax.has(cardName)) {
-            delete r.sbIn[cardName];
-          } else if (r.sbIn[cardName] > inMapMax.get(cardName)) {
-            r.sbIn[cardName] = inMapMax.get(cardName);
-          }
-        });
-      });
-    }
-
-    const GOALS_CONFIG = [
-      {
-        id: 'goal_blind_showdowns',
-        title: '1. Zero Blind Showdowns',
-        tag: 'Pre-Combat',
-        desc: 'Check opponent\'s open Runes/Domains + own Reaction tricks before committing; keep whiffed combats at 1 or fewer per match.'
-      },
-      {
-        id: 'goal_fury_gear',
-        title: '2. Audit Fury Runes & Gear',
-        tag: 'Resource',
-        desc: 'Track Rune recycles for Fury Power (Kai\'Sa, Spinning Axe, Falling Star) and dead Gear draws (Boots of Swiftness / Edge of Night).'
-      },
-      {
-        id: 'goal_battlefield_starcrossed',
-        title: '3. Test Battlefield & Star-Crossed',
-        tag: 'Tech Test',
-        desc: 'Track who triggers the going-first Battlefield hold bonus; test Star-Crossed bouncing a cheap 2-drop (Reckless Innovator / Tideturner) vs. opponent commitments.'
-      },
-      {
-        id: 'goal_rewind_snapshot',
-        title: '4. 1 Rewind Snapshot / Match',
-        tag: 'Post-Round',
-        desc: 'Log G1/G2 Key Turn + 1 Takeaway immediately after signing the slip; snap a photo of one tricky board state.'
-      }
-    ];
-
-    // Helper: Get local YYYY-MM-DD string
-    function getTodayDateString() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - offset * 60000);
-      return local.toISOString().split('T')[0];
-    }
-
-    // Helper: Create blank round object
-    function createEmptyRound(roundNumber) {
-      return {
-        id: `round_${roundNumber}_${Date.now()}`,
-        number: roundNumber,
-        opponentLegend: '',
-        customLegend: '',
-        result: '',       // 'Win' | 'Loss' | 'Draw' | ''
-        score: '',        // '2-0' | '2-1' | '1-2' | '0-2' | ''
-        playDraw: '',     // '1st' | '2nd' | ''
-        battlefield: '',  // 'Grove of the God-Willow' | 'Amateur Recital' | 'Other' | ''
-        holdTriggeredBy: '', // 'Me' | 'Opponent' | 'Neither' | ''
-        whiffedCombats: 0,
-        furyRuneIssues: 0,
-        deadGearDraws: 0,
-        sbOut: {}, // { [cardName]: quantity }
-        sbIn: {},  // { [cardName]: quantity }
-        g1Turn: '',
-        g2Turn: '',
-        takeaway: ''
-      };
-    }
-
-    // Helper: Normalize legacy array sideboard format into { [cardName]: count } object
-    function normalizeSideboardMap(sbField) {
-      if (!sbField) return {};
-      if (Array.isArray(sbField)) {
-        const map = {};
-        sbField.forEach(item => {
-          if (typeof item === 'string') {
-            map[item] = (map[item] || 0) + 1;
-          }
-        });
-        return map;
-      }
-      if (typeof sbField === 'object') {
-        return { ...sbField };
-      }
-      return {};
-    }
-
-    // Helper: Sum total cards in a sideboard map
-    function getSideboardTotalCount(sbMap) {
-      return Object.values(normalizeSideboardMap(sbMap)).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
-    }
-
-    // Helper: Format sideboard map into clean string (e.g., "2x Boots of Swiftness, 1x Gust")
-    function formatSideboardList(sbMap) {
-      const normalized = normalizeSideboardMap(sbMap);
-      const entries = Object.entries(normalized).filter(([, qty]) => qty > 0);
-      if (entries.length === 0) return 'None';
-      return entries.map(([name, qty]) => (qty > 1 ? `${qty}x ${name}` : name)).join(', ');
-    }
-
-    // Default initial state
-    function getDefaultState() {
-      return {
-        eventName: 'Nexus Night',
-        eventDate: getTodayDateString(),
-        activeTab: 'rounds',
-        goalsExpanded: false,
-        activeRoundIndex: 0,
-        decklistText: DEFAULT_DECKLIST_TEXT,
-        goals: {
-          goal_blind_showdowns: false,
-          goal_fury_gear: false,
-          goal_battlefield_starcrossed: false,
-          goal_rewind_snapshot: false
+      var GOALS_LIST = [
+        {
+          id: 'goal_blind_showdowns',
+          title: 'Zero Blind Showdowns',
+          desc: 'Check enemy open Runes + own Reaction tricks before committing; keep whiffed combats <= 1 per match.'
         },
-        rounds: [
-          createEmptyRound(1),
-          createEmptyRound(2),
-          createEmptyRound(3),
-          createEmptyRound(4)
-        ],
-        summary: {
-          mvpCard: '',
-          clunkyCard: '',
-          habitToDrill: ''
+        {
+          id: 'goal_fury_gear',
+          title: 'Audit Fury Runes & Gear',
+          desc: 'Track Rune recycles for Fury Power (Kai\'Sa, Spinning Axe, Falling Star) and dead Gear draws.'
+        },
+        {
+          id: 'goal_battlefield_starcrossed',
+          title: 'Test Battlefield & Star-Crossed',
+          desc: 'Track going-first Battlefield hold triggers; test Star-Crossed bouncing a cheap 2-drop.'
+        },
+        {
+          id: 'goal_rewind_snapshot',
+          title: '1 Rewind Snapshot / Match',
+          desc: 'Log G1/G2 Key Turn + 1 Takeaway after signing the slip; snap a photo of one tricky board state.'
         }
-      };
-    }
+      ];
 
-    // Global State
-    let state = loadState();
+      function getTodayISO() {
+        try {
+          var d = new Date();
+          var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+          return local.toISOString().slice(0, 10);
+        } catch (e) {
+          return '2026-12-14';
+        }
+      }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        // Merge safely with defaults in case of schema additions
-        const def = getDefaultState();
-        const normalizedRounds = Array.isArray(parsed.rounds) && parsed.rounds.length > 0
-          ? parsed.rounds.map(r => ({
-              ...r,
-              sbOut: normalizeSideboardMap(r.sbOut),
-              sbIn: normalizeSideboardMap(r.sbIn)
-            }))
-          : def.rounds;
-        // Migrate legacy 'goals' activeTab to 'rounds'
-        const validTabs = ['rounds', 'decklist', 'summary'];
-        const safeTab = validTabs.includes(parsed.activeTab) ? parsed.activeTab : 'rounds';
+      function createDefaultRound(num) {
         return {
-          ...def,
-          ...parsed,
-          activeTab: safeTab,
-          decklistText: typeof parsed.decklistText === 'string' && parsed.decklistText.trim()
-            ? parsed.decklistText
-            : DEFAULT_DECKLIST_TEXT,
-          goals: { ...def.goals, ...(parsed.goals || {}) },
-          summary: { ...def.summary, ...(parsed.summary || {}) },
-          rounds: normalizedRounds
+          number: num,
+          opponentLegend: '',
+          customLegend: '',
+          result: '',          // 'Win' | 'Loss' | 'Draw' | ''
+          score: '',           // '2-0' | '2-1' | '1-2' | '0-2' | ''
+          playDraw: '',        // '1st' | '2nd' | ''
+          battlefield: '',     // Selected going-first Battlefield name | ''
+          holdResult: '',      // 'Won Hold' | 'Opp Stole' | 'Neither' | ''
+          sbOut: {},           // { [cardName]: qty }
+          sbIn: {},            // { [cardName]: qty }
+          g1Turn: '',
+          g2Turn: '',
+          whiffsAndRunes: '',
+          takeaway: ''
         };
-      } catch (err) {
-        console.error('Failed to load state from localStorage:', err);
-        return getDefaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        flashSavedIndicator();
-        updateHeaderStats();
-      } catch (err) {
-        console.error('Failed to save state:', err);
-      }
-    }
-
-    function flashSavedIndicator() {
-      const el = document.getElementById('save-indicator');
-      if (!el) return;
-      el.classList.add('border-emerald-400/60', 'bg-emerald-500/20');
-      setTimeout(() => {
-        el.classList.remove('border-emerald-400/60', 'bg-emerald-500/20');
-      }, 350);
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      toastMsg.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
-    }
-
-    // =========================================================
-    // HEADER STATS & NAVIGATION
-    // =========================================================
-    function updateHeaderStats() {
-      let wins = 0;
-      let losses = 0;
-      let draws = 0;
-      let totalWhiffs = 0;
-
-      state.rounds.forEach(r => {
-        if (r.result === 'Win') wins++;
-        else if (r.result === 'Loss') losses++;
-        else if (r.result === 'Draw') draws++;
-        totalWhiffs += (Number(r.whiffedCombats) || 0);
-      });
-
-      const totalDecided = wins + losses + draws;
-      const recordEl = document.getElementById('stat-record');
-      recordEl.textContent = draws > 0 ? `${wins}W-${losses}L-${draws}D` : `${wins}W - ${losses}L`;
-
-      const winrateEl = document.getElementById('stat-winrate');
-      if (totalDecided === 0) {
-        winrateEl.textContent = '—';
-      } else {
-        const pct = Math.round((wins / totalDecided) * 100);
-        winrateEl.textContent = `${pct}%`;
       }
 
-      const whiffsEl = document.getElementById('stat-whiffs');
-      whiffsEl.textContent = totalWhiffs;
-      if (totalWhiffs > state.rounds.filter(r => r.result || r.opponentLegend).length && totalWhiffs > 0) {
-        whiffsEl.className = 'text-xs font-extrabold text-rose-400 mt-0.5';
-      } else {
-        whiffsEl.className = 'text-xs font-extrabold text-gray-200 mt-0.5';
+      function createDefaultState() {
+        return {
+          eventName: 'Nexus Night',
+          eventDate: getTodayISO(),
+          activeTab: 'r1', // 'r1' | 'r2' | 'r3' | 'r4' | 'summary' | 'decklist'
+          goalsExpanded: false,
+          decklistText: DEFAULT_DECKLIST_TEXT,
+          goals: {
+            goal_blind_showdowns: false,
+            goal_fury_gear: false,
+            goal_battlefield_starcrossed: false,
+            goal_rewind_snapshot: false
+          },
+          rounds: {
+            r1: createDefaultRound(1),
+            r2: createDefaultRound(2),
+            r3: createDefaultRound(3),
+            r4: createDefaultRound(4)
+          },
+          summary: {
+            mvpCard: '',
+            clunkyCard: '',
+            habitToDrill: ''
+          }
+        };
       }
 
-      const completedGoals = Object.values(state.goals).filter(Boolean).length;
-      document.getElementById('stat-goals').textContent = `${completedGoals} / 4`;
-      const goalsBadge = document.getElementById('goals-badge');
-      if (goalsBadge) {
-        goalsBadge.textContent = `${completedGoals} / 4 Done`;
+      function sanitizeQtyMap(rawMap) {
+        var clean = {};
+        if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return clean;
+        Object.keys(rawMap).forEach(function (k) {
+          var val = parseInt(rawMap[k], 10);
+          if (!isNaN(val) && val > 0) {
+            clean[String(k)] = val;
+          }
+        });
+        return clean;
       }
 
-      // Sync Header Legend Identity from active Decklist
-      const parsedDeck = getParsedDecklist();
-      const fullLegend = getActiveLegendName(parsedDeck);
-      const shortLegend = fullLegend.split(',')[0].trim() || 'Draven';
-      const badgeEl = document.getElementById('header-legend-badge');
-      const subEl = document.getElementById('header-legend-subtitle');
-      if (badgeEl) badgeEl.textContent = shortLegend;
-      if (subEl) {
-        const runesSummary = parsedDeck.runes.map(r => `${r.max} ${r.name.replace(/\s*Rune$/i, '')}`).join(' / ');
-        subEl.textContent = runesSummary ? `${fullLegend} • ${runesSummary}` : fullLegend;
+      function mergeSavedState(rawParsed) {
+        var def = createDefaultState();
+        if (!rawParsed || typeof rawParsed !== 'object') return def;
+
+        var validTabs = ['r1', 'r2', 'r3', 'r4', 'summary', 'decklist'];
+        var activeTab = validTabs.indexOf(rawParsed.activeTab) !== -1 ? rawParsed.activeTab : 'r1';
+
+        var mergedGoals = Object.assign({}, def.goals);
+        if (rawParsed.goals && typeof rawParsed.goals === 'object') {
+          Object.keys(mergedGoals).forEach(function (gk) {
+            mergedGoals[gk] = Boolean(rawParsed.goals[gk]);
+          });
+        }
+
+        var mergedRounds = {};
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk, idx) {
+          var base = createDefaultRound(idx + 1);
+          var src = (rawParsed.rounds && typeof rawParsed.rounds === 'object') ? rawParsed.rounds[rk] : null;
+          if (src && typeof src === 'object') {
+            mergedRounds[rk] = {
+              number: idx + 1,
+              opponentLegend: typeof src.opponentLegend === 'string' ? src.opponentLegend : '',
+              customLegend: typeof src.customLegend === 'string' ? src.customLegend : '',
+              result: typeof src.result === 'string' ? src.result : '',
+              score: typeof src.score === 'string' ? src.score : '',
+              playDraw: typeof src.playDraw === 'string' ? src.playDraw : '',
+              battlefield: typeof src.battlefield === 'string' ? src.battlefield : '',
+              holdResult: typeof src.holdResult === 'string' ? src.holdResult : '',
+              sbOut: sanitizeQtyMap(src.sbOut),
+              sbIn: sanitizeQtyMap(src.sbIn),
+              g1Turn: typeof src.g1Turn === 'string' ? src.g1Turn : '',
+              g2Turn: typeof src.g2Turn === 'string' ? src.g2Turn : '',
+              whiffsAndRunes: typeof src.whiffsAndRunes === 'string' ? src.whiffsAndRunes : '',
+              takeaway: typeof src.takeaway === 'string' ? src.takeaway : ''
+            };
+          } else {
+            mergedRounds[rk] = base;
+          }
+        });
+
+        var srcSummary = (rawParsed.summary && typeof rawParsed.summary === 'object') ? rawParsed.summary : {};
+
+        return {
+          eventName: typeof rawParsed.eventName === 'string' ? rawParsed.eventName : def.eventName,
+          eventDate: typeof rawParsed.eventDate === 'string' && rawParsed.eventDate ? rawParsed.eventDate : def.eventDate,
+          activeTab: activeTab,
+          goalsExpanded: Boolean(rawParsed.goalsExpanded),
+          decklistText: typeof rawParsed.decklistText === 'string' && rawParsed.decklistText.trim()
+            ? rawParsed.decklistText
+            : DEFAULT_DECKLIST_TEXT,
+          goals: mergedGoals,
+          rounds: mergedRounds,
+          summary: {
+            mvpCard: typeof srcSummary.mvpCard === 'string' ? srcSummary.mvpCard : '',
+            clunkyCard: typeof srcSummary.clunkyCard === 'string' ? srcSummary.clunkyCard : '',
+            habitToDrill: typeof srcSummary.habitToDrill === 'string' ? srcSummary.habitToDrill : ''
+          }
+        };
       }
-    }
 
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      saveState();
+      function loadStateSafe() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          return mergeSavedState(parsed);
+        } catch (err) {
+          // Recover cleanly if localStorage is corrupted or blocked
+          return createDefaultState();
+        }
+      }
 
-      // Toggle Sections
-      document.getElementById('tab-rounds').classList.toggle('hidden', tabName !== 'rounds');
-      document.getElementById('tab-decklist').classList.toggle('hidden', tabName !== 'decklist');
-      document.getElementById('tab-summary').classList.toggle('hidden', tabName !== 'summary');
+      var state = loadStateSafe();
+      var resetArmedTimer = null;
+      var resetArmed = false;
 
-      // Update Nav Buttons
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isTarget = btn.dataset.tab === tabName;
-        if (isTarget) {
-          btn.classList.add('bg-rose-500/15', 'text-rose-400', 'border-rose-500/30');
-          btn.classList.remove('text-gray-400', 'border-transparent');
+      function saveStateSafe() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota or private-browsing storage errors without halting UI
+        }
+        var badge = document.getElementById('save-badge');
+        if (badge) {
+          badge.style.transform = 'scale(1.06)';
+          setTimeout(function () {
+            if (badge) badge.style.transform = 'scale(1)';
+          }, 180);
+        }
+        updateHeaderAndTabs();
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ======================================================================
+         DECKLIST PARSER
+         ====================================================================== */
+      function parseDecklist(text) {
+        var result = {
+          legend: [],
+          champion: [],
+          mainDeck: [],
+          battlefields: [],
+          runes: [],
+          sideboard: []
+        };
+
+        var section = null;
+        var lines = String(text || '').split(/\r?\n/);
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+
+          var headerMatch = line.match(/^(legend|champion|maindeck|main deck|battlefields|runes|sideboard)\s*:?\s*$/i);
+          if (headerMatch) {
+            var key = headerMatch[1].toLowerCase().replace(/\s+/g, '');
+            if (key === 'legend') section = 'legend';
+            else if (key === 'champion') section = 'champion';
+            else if (key === 'maindeck') section = 'mainDeck';
+            else if (key === 'battlefields') section = 'battlefields';
+            else if (key === 'runes') section = 'runes';
+            else if (key === 'sideboard') section = 'sideboard';
+            continue;
+          }
+
+          if (!section) continue;
+
+          var cardMatch = line.match(/^(\d+)\s*x?\s+(.+)$/i);
+          var count = 1;
+          var name = line;
+          if (cardMatch) {
+            count = Math.max(1, parseInt(cardMatch[1], 10) || 1);
+            name = cardMatch[2].trim();
+          }
+
+          var arr = result[section];
+          var found = null;
+          for (var j = 0; j < arr.length; j++) {
+            if (arr[j].name.toLowerCase() === name.toLowerCase()) {
+              found = arr[j];
+              break;
+            }
+          }
+          if (found) {
+            found.max += count;
+          } else {
+            arr.push({ name: name, max: count });
+          }
+        }
+
+        return result;
+      }
+
+      function getMainAndChampionCards(parsed) {
+        var combined = [];
+        var src = parsed.champion.concat(parsed.mainDeck);
+        src.forEach(function (item) {
+          var existing = null;
+          for (var i = 0; i < combined.length; i++) {
+            if (combined[i].name.toLowerCase() === item.name.toLowerCase()) {
+              existing = combined[i];
+              break;
+            }
+          }
+          if (existing) {
+            existing.max += item.max;
+          } else {
+            combined.push({ name: item.name, max: item.max });
+          }
+        });
+        return combined;
+      }
+
+      function getAllUniqueCardNames(parsed) {
+        var names = [];
+        var all = parsed.champion.concat(parsed.mainDeck, parsed.sideboard);
+        all.forEach(function (item) {
+          if (names.indexOf(item.name) === -1) {
+            names.push(item.name);
+          }
+        });
+        return names;
+      }
+
+      function pruneSideboardQuantitiesAgainstDecklist() {
+        var parsed = parseDecklist(state.decklistText);
+        var outPool = getMainAndChampionCards(parsed);
+        var inPool = parsed.sideboard;
+
+        var outMax = {};
+        outPool.forEach(function (c) { outMax[c.name] = c.max; });
+        var inMax = {};
+        inPool.forEach(function (c) { inMax[c.name] = c.max; });
+
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk) {
+          var round = state.rounds[rk];
+          Object.keys(round.sbOut).forEach(function (cardName) {
+            if (!outMax[cardName]) {
+              delete round.sbOut[cardName];
+            } else if (round.sbOut[cardName] > outMax[cardName]) {
+              round.sbOut[cardName] = outMax[cardName];
+            }
+          });
+          Object.keys(round.sbIn).forEach(function (cardName) {
+            if (!inMax[cardName]) {
+              delete round.sbIn[cardName];
+            } else if (round.sbIn[cardName] > inMax[cardName]) {
+              round.sbIn[cardName] = inMax[cardName];
+            }
+          });
+        });
+      }
+
+      function sumQuantities(qtyMap) {
+        var total = 0;
+        if (!qtyMap) return 0;
+        Object.keys(qtyMap).forEach(function (k) {
+          total += (parseInt(qtyMap[k], 10) || 0);
+        });
+        return total;
+      }
+
+      function formatSideboardText(qtyMap) {
+        if (!qtyMap) return 'None';
+        var parts = [];
+        Object.keys(qtyMap).forEach(function (k) {
+          var q = parseInt(qtyMap[k], 10) || 0;
+          if (q > 0) {
+            parts.push(q > 1 ? (q + 'x ' + k) : k);
+          }
+        });
+        return parts.length > 0 ? parts.join(', ') : 'None';
+      }
+
+      /* ======================================================================
+         HEADER & TAB INDICATOR UPDATES
+         ====================================================================== */
+      function updateHeaderAndTabs() {
+        var parsed = parseDecklist(state.decklistText);
+        var legendFull = parsed.legend.length > 0 ? parsed.legend[0].name : 'Draven, Glorious Executioner';
+        var legendShort = legendFull.split(',')[0].trim() || 'Draven';
+
+        var pillEl = document.getElementById('header-legend-pill');
+        if (pillEl) pillEl.textContent = legendShort;
+
+        var subEl = document.getElementById('header-deck-sub');
+        if (subEl) {
+          var runeSummary = parsed.runes.map(function (r) {
+            return r.max + ' ' + r.name.replace(/\s*Rune$/i, '');
+          }).join(' / ');
+          subEl.textContent = runeSummary ? (legendFull + ' • ' + runeSummary) : legendFull;
+        }
+
+        // Compute record & play/draw stats
+        var wins = 0, losses = 0, draws = 0;
+        var playW = 0, playL = 0, drawW = 0, drawL = 0;
+
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk) {
+          var r = state.rounds[rk];
+          if (r.result === 'Win') wins++;
+          else if (r.result === 'Loss') losses++;
+          else if (r.result === 'Draw') draws++;
+
+          if (r.playDraw === '1st') {
+            if (r.result === 'Win') playW++;
+            else if (r.result === 'Loss') playL++;
+          } else if (r.playDraw === '2nd') {
+            if (r.result === 'Win') drawW++;
+            else if (r.result === 'Loss') drawL++;
+          }
+
+          var dot = document.getElementById('dot-' + rk);
+          if (dot) {
+            dot.className = 'tab-dot';
+            if (r.result === 'Win') dot.classList.add('win');
+            else if (r.result === 'Loss') dot.classList.add('loss');
+            else if (r.result === 'Draw') dot.classList.add('draw');
+          }
+        });
+
+        var recordEl = document.getElementById('stat-record');
+        if (recordEl) {
+          recordEl.textContent = draws > 0 ? (wins + 'W-' + losses + 'L-' + draws + 'D') : (wins + 'W - ' + losses + 'L');
+        }
+
+        var winrateEl = document.getElementById('stat-winrate');
+        if (winrateEl) {
+          var decided = wins + losses + draws;
+          winrateEl.textContent = decided > 0 ? (Math.round((wins / decided) * 100) + '%') : '—';
+        }
+
+        var pdEl = document.getElementById('stat-playdraw');
+        if (pdEl) {
+          pdEl.textContent = playW + '-' + playL + ' / ' + drawW + '-' + drawL;
+        }
+
+        var doneGoals = 0;
+        Object.keys(state.goals).forEach(function (gk) {
+          if (state.goals[gk]) doneGoals++;
+        });
+        var goalsStatEl = document.getElementById('stat-goals');
+        if (goalsStatEl) goalsStatEl.textContent = doneGoals + ' / 4';
+
+        var goalsBadge = document.getElementById('goals-badge');
+        if (goalsBadge) goalsBadge.textContent = doneGoals + ' / 4 Done';
+      }
+
+      /* ======================================================================
+         GOALS PANEL RENDERER
+         ====================================================================== */
+      function renderGoalsPanel() {
+        var body = document.getElementById('goals-body');
+        var chevron = document.getElementById('goals-chevron');
+        var sub = document.getElementById('goals-subtitle');
+        if (!body) return;
+
+        if (state.goalsExpanded) {
+          body.classList.remove('hidden');
+          if (chevron) chevron.textContent = '▲';
+          if (sub) sub.textContent = 'Tap any goal below to mark complete';
         } else {
-          btn.classList.remove('bg-rose-500/15', 'text-rose-400', 'border-rose-500/30');
-          btn.classList.add('text-gray-400', 'border-transparent');
-        }
-      });
-
-      if (tabName === 'rounds') {
-        renderGoals();
-        renderRoundTabs();
-        renderActiveRound();
-      } else if (tabName === 'decklist') {
-        renderDecklistTab();
-      } else if (tabName === 'summary') {
-        renderSummaryTab();
-      }
-    }
-
-    // =========================================================
-    // COLLAPSIBLE TONIGHT'S GOALS RENDERER
-    // =========================================================
-    function syncGoalsPanelVisibility() {
-      const body = document.getElementById('goals-panel-body');
-      const chevron = document.getElementById('goals-chevron');
-      if (!body || !chevron) return;
-      if (state.goalsExpanded) {
-        body.classList.remove('hidden');
-        chevron.classList.add('rotate-180');
-      } else {
-        body.classList.add('hidden');
-        chevron.classList.remove('rotate-180');
-      }
-    }
-
-    function renderGoals() {
-      const container = document.getElementById('goals-list');
-      container.innerHTML = '';
-
-      GOALS_CONFIG.forEach(goal => {
-        const checked = !!state.goals[goal.id];
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `w-full text-left p-4 rounded-2xl border transition-all tap-scale cursor-pointer flex items-start gap-3.5 ${
-          checked
-            ? 'bg-emerald-950/25 border-emerald-500/40 shadow-sm'
-            : 'bg-[#1C1E24] border-[#2E323D] hover:border-gray-600'
-        }`;
-
-        card.innerHTML = `
-          <div class="w-6 h-6 rounded-lg mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
-            checked
-              ? 'bg-emerald-500 text-gray-950'
-              : 'bg-[#121316] border-2 border-gray-600 text-transparent'
-          }">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-sm font-bold ${checked ? 'text-emerald-300 line-through decoration-emerald-500/60' : 'text-white'}">
-                ${goal.title}
-              </span>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md shrink-0 ${
-                checked
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : 'bg-[#252830] text-amber-400 border border-[#2E323D]'
-              }">
-                ${goal.tag}
-              </span>
-            </div>
-            <p class="text-xs leading-relaxed ${checked ? 'text-gray-400' : 'text-gray-300'}">
-              ${goal.desc}
-            </p>
-          </div>
-        `;
-
-        card.addEventListener('click', () => {
-          state.goals[goal.id] = !state.goals[goal.id];
-          saveState();
-          renderGoals();
-        });
-
-        container.appendChild(card);
-      });
-    }
-
-    // =========================================================
-    // TAB 2: ROUNDS LOGGER RENDERER
-    // =========================================================
-    function renderRoundTabs() {
-      const bar = document.getElementById('round-tabs-bar');
-      bar.innerHTML = '';
-
-      state.rounds.forEach((round, idx) => {
-        const isActive = idx === state.activeRoundIndex;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-
-        // Result status dot color
-        let dotHtml = '';
-        if (round.result === 'Win') {
-          dotHtml = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>';
-        } else if (round.result === 'Loss') {
-          dotHtml = '<span class="w-2 h-2 rounded-full bg-rose-500"></span>';
-        } else if (round.result === 'Draw') {
-          dotHtml = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>';
+          body.classList.add('hidden');
+          if (chevron) chevron.textContent = '▼';
+          if (sub) sub.textContent = 'Tap to expand & check off nightly focus targets';
         }
 
-        btn.className = `h-11 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all tap-scale cursor-pointer border ${
-          isActive
-            ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white border-rose-400/50 shadow-md'
-            : 'bg-[#1C1E24] text-gray-300 border-[#2E323D] hover:bg-[#252830]'
-        }`;
-
-        const oppShort = round.opponentLegend === 'Other'
-          ? (round.customLegend ? ` • ${round.customLegend.slice(0, 8)}` : '')
-          : (round.opponentLegend ? ` • ${round.opponentLegend}` : '');
-
-        btn.innerHTML = `
-          ${dotHtml}
-          <span>R${round.number}${oppShort}</span>
-        `;
-
-        btn.addEventListener('click', () => {
-          state.activeRoundIndex = idx;
-          saveState();
-          renderRoundTabs();
-          renderActiveRound();
+        var html = '';
+        GOALS_LIST.forEach(function (g) {
+          var isChecked = Boolean(state.goals[g.id]);
+          html += '<button type="button" class="goal-item ' + (isChecked ? 'checked' : '') + '" data-action="toggle-goal" data-goal-id="' + escapeHtml(g.id) + '" onclick="window.__appToggleGoal(\'' + escapeHtml(g.id) + '\')">';
+          html += '  <div class="goal-check">' + (isChecked ? '✓' : '') + '</div>';
+          html += '  <div>';
+          html += '    <div class="goal-title">' + escapeHtml(g.title) + '</div>';
+          html += '    <div class="goal-desc">' + escapeHtml(g.desc) + '</div>';
+          html += '  </div>';
+          html += '</button>';
         });
-
-        bar.appendChild(btn);
-      });
-
-      // "+ Add Round" button (for Top Cut / 5th round)
-      if (state.rounds.length < 8) {
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'h-11 px-3 rounded-xl font-bold text-xs flex items-center gap-1 shrink-0 bg-[#1C1E24] hover:bg-[#252830] text-amber-400 border border-dashed border-amber-500/40 tap-scale cursor-pointer';
-        addBtn.innerHTML = `<span>+ Round</span>`;
-        addBtn.addEventListener('click', () => {
-          const nextNum = state.rounds.length + 1;
-          state.rounds.push(createEmptyRound(nextNum));
-          state.activeRoundIndex = state.rounds.length - 1;
-          saveState();
-          renderRoundTabs();
-          renderActiveRound();
-          showToast(`Added Round ${nextNum}`);
-        });
-        bar.appendChild(addBtn);
-      }
-    }
-
-    // Helper to build a true accessible Radio Group rendered as tactile segmented buttons
-    function createRadioGroup({ name, options, currentValue, onChange, colorMapper }) {
-      const wrapper = document.createElement('div');
-      const cols = options.length <= 3 ? `grid-cols-${options.length}` : 'grid-cols-4';
-      wrapper.className = `grid ${cols} gap-2`;
-      wrapper.setAttribute('role', 'radiogroup');
-
-      options.forEach(opt => {
-        const isSelected = currentValue === opt.value;
-        const label = document.createElement('label');
-        label.className = 'cursor-pointer select-none';
-
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = name;
-        input.value = opt.value;
-        input.checked = isSelected;
-        input.className = 'sr-only';
-
-        const pill = document.createElement('div');
-        const activeClasses = colorMapper
-          ? colorMapper(opt.value, isSelected)
-          : (isSelected
-              ? 'bg-amber-500 text-gray-950 border-amber-400 font-extrabold shadow-sm'
-              : 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold');
-
-        pill.className = `min-h-[44px] px-2 py-2 rounded-xl border text-xs text-center flex items-center justify-center transition-all tap-scale leading-tight ${activeClasses}`;
-        pill.textContent = opt.label;
-
-        label.addEventListener('click', (e) => {
-          e.preventDefault();
-          onChange(isSelected ? '' : opt.value);
-        });
-
-        label.appendChild(input);
-        label.appendChild(pill);
-        wrapper.appendChild(label);
-      });
-
-      return wrapper;
-    }
-
-    function renderActiveRound() {
-      const container = document.getElementById('round-form-container');
-      const r = state.rounds[state.activeRoundIndex];
-      if (!r) return;
-
-      container.innerHTML = '';
-
-      // 1. OPPONENT LEGEND CARD
-      const oppCard = document.createElement('div');
-      oppCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3';
-      oppCard.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Round ${r.number} • Opponent Legend</span>
-          ${r.opponentLegend ? `<span class="text-xs font-bold text-amber-400">${r.opponentLegend === 'Other' ? (r.customLegend || 'Other') : r.opponentLegend}</span>` : ''}
-        </div>
-      `;
-
-      // Quick-tap Meta Legend Pills
-      const legendGrid = document.createElement('div');
-      legendGrid.className = 'flex flex-wrap gap-1.5';
-      TOP_META_LEGENDS.forEach(legend => {
-        const active = r.opponentLegend === legend;
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = `h-9 px-3 rounded-xl text-xs font-semibold border transition-all tap-scale cursor-pointer ${
-          active
-            ? 'bg-rose-600 text-white border-rose-400 shadow-sm font-bold'
-            : 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-500'
-        }`;
-        pill.textContent = legend;
-        pill.addEventListener('click', () => {
-          r.opponentLegend = active ? '' : legend;
-          saveState();
-          renderRoundTabs();
-          renderActiveRound();
-        });
-        legendGrid.appendChild(pill);
-      });
-      oppCard.appendChild(legendGrid);
-
-      // Custom text input if "Other" selected
-      if (r.opponentLegend === 'Other') {
-        const customInput = document.createElement('input');
-        customInput.type = 'text';
-        customInput.value = r.customLegend || '';
-        customInput.placeholder = 'Enter opponent Legend name...';
-        customInput.className = 'w-full h-11 bg-[#121316] border border-amber-500/50 rounded-xl px-3 text-xs font-semibold text-white placeholder-gray-500 focus:outline-none';
-        customInput.addEventListener('input', (e) => {
-          r.customLegend = e.target.value;
-          saveState();
-          renderRoundTabs();
-        });
-        oppCard.appendChild(customInput);
+        body.innerHTML = html;
       }
 
-      container.appendChild(oppCard);
+      /* ======================================================================
+         ACTIVE ROUND VIEW RENDERER
+         ====================================================================== */
+      function buildRadioGroupHtml(field, options, selectedValue, styleMode) {
+        var gridClass = options.length === 2 ? 'radio-grid-2' : (options.length === 3 ? 'radio-grid-3' : 'radio-grid-4');
+        var html = '<div class="' + gridClass + '" role="radiogroup">';
+        options.forEach(function (opt) {
+          var isSelected = selectedValue === opt.value;
+          var activeClass = '';
+          if (isSelected) {
+            if (styleMode === 'result') {
+              if (opt.value === 'Win') activeClass = 'selected-win';
+              else if (opt.value === 'Loss') activeClass = 'selected-loss';
+              else activeClass = 'selected-draw';
+            } else if (styleMode === 'hold') {
+              if (opt.value === 'Won Hold') activeClass = 'selected-win';
+              else if (opt.value === 'Opp Stole') activeClass = 'selected-loss';
+              else activeClass = 'selected-gold';
+            } else {
+              activeClass = 'selected-gold';
+            }
+          }
+          html += '<button type="button" role="radio" aria-checked="' + isSelected + '" class="radio-pill ' + activeClass + '" data-action="toggle-radio" data-field="' + escapeHtml(field) + '" data-value="' + escapeHtml(opt.value) + '" onclick="window.__appToggleRadio(\'' + escapeHtml(field) + '\', \'' + escapeHtml(opt.value).replace(/'/g, "\\'") + '\')">';
+          html += escapeHtml(opt.label);
+          html += '</button>';
+        });
+        html += '</div>';
+        return html;
+      }
 
-      // 2. OUTCOME & TEMPO RADIO BUTTON GROUPS
-      const outcomeCard = document.createElement('div');
-      outcomeCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
+      function renderActiveRoundView() {
+        var container = document.getElementById('view-round');
+        if (!container) return;
 
-      // Match Result Radio Group
-      const resBlock = document.createElement('div');
-      resBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Match Result</label>`;
-      resBlock.appendChild(createRadioGroup({
-        name: `result_${r.id}`,
-        options: [
+        var rk = state.activeTab;
+        var r = state.rounds[rk];
+        if (!r) return;
+
+        var parsed = parseDecklist(state.decklistText);
+        var outCards = getMainAndChampionCards(parsed);
+        var inCards = parsed.sideboard;
+
+        var bfOptions = parsed.battlefields.length > 0
+          ? parsed.battlefields.map(function (b) { return { label: b.name, value: b.name }; })
+          : [
+              { label: 'Amateur Recital', value: 'Amateur Recital' },
+              { label: 'Bandle Scouts\' Academy', value: 'Bandle Scouts\' Academy' },
+              { label: 'Forge of the Fluft', value: 'Forge of the Fluft' }
+            ];
+
+        var html = '';
+
+        // 1. OPPONENT LEGEND CARD
+        html += '<div class="card">';
+        html += '  <div class="card-header">';
+        html += '    <h2 class="card-title">Round ' + r.number + ' • Opponent Legend</h2>';
+        var displayOpp = r.opponentLegend === 'Other' ? (r.customLegend || 'Other') : r.opponentLegend;
+        if (displayOpp) {
+          html += '    <span style="font-size:12px;font-weight:800;color:#fbbf24;">' + escapeHtml(displayOpp) + '</span>';
+        }
+        html += '  </div>';
+        html += '  <div class="pill-wrap">';
+        META_LEGENDS.forEach(function (leg) {
+          var isSel = r.opponentLegend === leg;
+          html += '<button type="button" class="legend-chip ' + (isSel ? 'selected' : '') + '" data-action="select-legend" data-legend="' + escapeHtml(leg) + '" onclick="window.__appSelectLegend(\'' + escapeHtml(leg).replace(/'/g, "\\'") + '\')">' + escapeHtml(leg) + '</button>';
+        });
+        html += '  </div>';
+        if (r.opponentLegend === 'Other') {
+          html += '  <div style="margin-top:10px;">';
+          html += '    <input type="text" class="text-input" data-round-input="customLegend" value="' + escapeHtml(r.customLegend) + '" placeholder="Type opponent Legend name..." />';
+          html += '  </div>';
+        }
+        html += '</div>';
+
+        // 2. RESULT, SCORE & PLAY/DRAW (DESELECTABLE RADIO GROUPS)
+        html += '<div class="card">';
+        html += '  <div class="card-header">';
+        html += '    <h2 class="card-title">Match Outcome &amp; Tempo</h2>';
+        html += '    <span class="field-hint">Tap again to deselect</span>';
+        html += '  </div>';
+
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span>Match Result</span></div>';
+        html += buildRadioGroupHtml('result', [
           { label: 'Win', value: 'Win' },
           { label: 'Loss', value: 'Loss' },
           { label: 'Draw', value: 'Draw' }
-        ],
-        currentValue: r.result,
-        colorMapper: (val, selected) => {
-          if (!selected) return 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold';
-          if (val === 'Win') return 'bg-emerald-600 text-white border-emerald-400 font-extrabold shadow-md shadow-emerald-950/50';
-          if (val === 'Loss') return 'bg-rose-600 text-white border-rose-400 font-extrabold shadow-md shadow-rose-950/50';
-          return 'bg-amber-500 text-gray-950 border-amber-300 font-extrabold shadow-md';
-        },
-        onChange: (val) => {
-          r.result = val;
-          // Auto-suggest score if empty
-          if (!r.score) {
-            if (val === 'Win') r.score = '2-0';
-            if (val === 'Loss') r.score = '0-2';
-          }
-          saveState();
-          renderRoundTabs();
-          renderActiveRound();
-        }
-      }));
-      outcomeCard.appendChild(resBlock);
+        ], r.result, 'result');
+        html += '  </div>';
 
-      // Game Score Radio Group
-      const scoreBlock = document.createElement('div');
-      scoreBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Game Score</label>`;
-      scoreBlock.appendChild(createRadioGroup({
-        name: `score_${r.id}`,
-        options: [
-          { label: '2 – 0', value: '2-0' },
-          { label: '2 – 1', value: '2-1' },
-          { label: '1 – 2', value: '1-2' },
-          { label: '0 – 2', value: '0-2' }
-        ],
-        currentValue: r.score,
-        onChange: (val) => {
-          r.score = val;
-          saveState();
-          renderActiveRound();
-        }
-      }));
-      outcomeCard.appendChild(scoreBlock);
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span>Game Score</span></div>';
+        html += buildRadioGroupHtml('score', [
+          { label: '2 - 0', value: '2-0' },
+          { label: '2 - 1', value: '2-1' },
+          { label: '1 - 2', value: '1-2' },
+          { label: '0 - 2', value: '0-2' }
+        ], r.score, 'gold');
+        html += '  </div>';
 
-      // Play / Draw Radio Group
-      const pdBlock = document.createElement('div');
-      pdBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Play / Draw (Game 1)</label>`;
-      pdBlock.appendChild(createRadioGroup({
-        name: `playdraw_${r.id}`,
-        options: [
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span>Play / Draw (Game 1)</span></div>';
+        html += buildRadioGroupHtml('playDraw', [
           { label: '1st (On Play)', value: '1st' },
           { label: '2nd (On Draw)', value: '2nd' }
-      // 3. BATTLEFIELD & HOLD TRACKING RADIO GROUPS (Dynamic from active Decklist Battlefields)
-      const parsedDeck = getParsedDecklist();
-      const bfCard = document.createElement('div');
-      bfCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
+        ], r.playDraw, 'gold');
+        html += '  </div>';
+        html += '</div>';
 
-      const bfSelectBlock = document.createElement('div');
-      bfSelectBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Battlefield Played On</label>`;
+        // 3. BATTLEFIELD & HOLD RESULT (DESELECTABLE RADIO GROUPS)
+        html += '<div class="card">';
+        html += '  <div class="card-header">';
+        html += '    <h2 class="card-title">Battlefield &amp; Hold Audit</h2>';
+        html += '    <span class="field-hint">Synced from Decklist</span>';
+        html += '  </div>';
 
-      const deckBattlefields = parsedDeck.battlefields.map(b => {
-        // Shorten long Battlefield names nicely for compact mobile pill display while preserving full value
-        const shortLabel = b.name.length > 18 ? b.name.split(' ').slice(0, 2).join(' ') : b.name;
-        return { label: shortLabel, value: b.name };
-      });
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span>My Going-First Battlefield</span></div>';
+        html += buildRadioGroupHtml('battlefield', bfOptions, r.battlefield, 'gold');
+        html += '  </div>';
 
-      const bfOptions = deckBattlefields.length > 0
-        ? [...deckBattlefields, { label: 'Opp BF', value: 'Opponent Battlefield' }]
-        : [
-            { label: 'Grove Willow', value: 'Grove of the God-Willow' },
-            { label: 'Amateur Recital', value: 'Amateur Recital' },
-            { label: 'Opp BF', value: 'Opponent Battlefield' }
-          ];
-
-      bfSelectBlock.appendChild(createRadioGroup({
-        name: `bf_${r.id}`,
-        options: bfOptions,
-        currentValue: r.battlefield,
-        onChange: (val) => {
-          r.battlefield = val;
-          saveState();
-          renderActiveRound();
-        }
-      }));
-      bfCard.appendChild(bfSelectBlock);
-
-      const holdBlock = document.createElement('div');
-      holdBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Battlefield Hold Triggered By</label>`;
-      holdBlock.appendChild(createRadioGroup({
-        name: `hold_${r.id}`,
-        options: [
-          { label: 'Me', value: 'Me' },
-          { label: 'Opponent', value: 'Opponent' },
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span>Battlefield Hold Result</span></div>';
+        html += buildRadioGroupHtml('holdResult', [
+          { label: 'Won Hold', value: 'Won Hold' },
+          { label: 'Opp Stole', value: 'Opp Stole' },
           { label: 'Neither', value: 'Neither' }
-        ],
-        currentValue: r.holdTriggeredBy,
-        colorMapper: (val, selected) => {
-          if (!selected) return 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold';
-          if (val === 'Me') return 'bg-emerald-600 text-white border-emerald-400 font-extrabold';
-          if (val === 'Opponent') return 'bg-rose-600 text-white border-rose-400 font-extrabold';
-          return 'bg-gray-600 text-white border-gray-400 font-extrabold';
-        },
-        onChange: (val) => {
-          r.holdTriggeredBy = val;
-          saveState();
-          renderActiveRound();
-        }
-      }));
-      bfCard.appendChild(holdBlock);
-
-      container.appendChild(bfCard);
-
-      // 4. DIAGNOSTIC STEPPER COUNTERS
-      const countersCard = document.createElement('div');
-      countersCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3';
-      countersCard.innerHTML = `<span class="block text-xs font-bold uppercase tracking-wider text-amber-400">Draven Engine & Ratio Audits</span>`;
-
-      const steppers = [
-        {
-          key: 'whiffedCombats',
-          label: 'Whiffed Combats',
-          sub: 'Goal: ≤ 1 per match',
-          warnThreshold: 1
-        },
-        {
-          key: 'furyRuneIssues',
-          label: 'Fury Rune Screw / Recycles',
-          sub: 'Stuck paying Fury Power',
-          warnThreshold: 1
-        },
-        {
-          key: 'deadGearDraws',
-          label: 'Dead Gear Draws',
-          sub: 'Boots / Edge with no unit',
-          warnThreshold: 1
-        }
-      ];
-
-      steppers.forEach(item => {
-        const val = Number(r[item.key]) || 0;
-        const isWarn = val > item.warnThreshold;
-        const row = document.createElement('div');
-        row.className = `flex items-center justify-between p-2.5 rounded-xl border ${
-          isWarn ? 'bg-rose-950/30 border-rose-500/40' : 'bg-[#121316] border-[#2E323D]'
-        }`;
-
-        row.innerHTML = `
-          <div>
-            <div class="text-xs font-bold ${isWarn ? 'text-rose-300' : 'text-gray-100'}">${item.label}</div>
-            <div class="text-[11px] text-gray-400">${item.sub}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" data-action="dec" class="w-11 h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-extrabold text-base flex items-center justify-center tap-scale cursor-pointer">−</button>
-            <span class="w-7 text-center text-sm font-extrabold ${isWarn ? 'text-rose-400' : 'text-white'}">${val}</span>
-            <button type="button" data-action="inc" class="w-11 h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-amber-400 font-extrabold text-base flex items-center justify-center tap-scale cursor-pointer">+</button>
-          </div>
-        `;
-
-        row.querySelector('[data-action="dec"]').addEventListener('click', () => {
-          r[item.key] = Math.max(0, (Number(r[item.key]) || 0) - 1);
-          saveState();
-      // 5. SIDEBOARD QUICK-PICKER CHIPS (Dynamic from Active Decklist)
-      const dynamicOutCards = getOutCardPool(parsedDeck);
-      const dynamicInCards = getInCardPool(parsedDeck);
-
-      r.sbOut = normalizeSideboardMap(r.sbOut);
-      r.sbIn = normalizeSideboardMap(r.sbIn);
-      const totalOut = getSideboardTotalCount(r.sbOut);
-      const totalIn = getSideboardTotalCount(r.sbIn);
-
-      const sbCard = document.createElement('div');
-      sbCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
-      sbCard.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Sideboard Plan (G2 / G3)</span>
-          <span class="text-[11px] font-semibold ${totalOut !== totalIn ? 'text-amber-400' : 'text-gray-400'}">OUT: ${totalOut} | IN: ${totalIn}</span>
-        </div>
-      `;
-
-      // OUT Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0 from MainDeck + Champion)
-      const outSection = document.createElement('div');
-      outSection.innerHTML = `<label class="block text-xs font-bold text-rose-400 mb-2">Cards OUT — MainDeck (Tap to cycle 1x–max)</label>`;
-      const outWrap = document.createElement('div');
-      outWrap.className = 'flex flex-wrap gap-1.5';
-
-      if (dynamicOutCards.length === 0) {
-        outWrap.innerHTML = `<span class="text-xs text-gray-500">No MainDeck cards parsed. Check Decklist tab.</span>`;
-      } else {
-        dynamicOutCards.forEach(cardObj => {
-          const qty = r.sbOut[cardObj.name] || 0;
-          const selected = qty > 0;
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
-            selected
-              ? 'bg-rose-600/25 text-rose-200 border-rose-500 font-bold'
-              : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
-          }`;
-          chip.innerHTML = selected
-            ? `<span>− ${qty}x ${cardObj.name}</span>`
-            : `<span>${cardObj.name}</span>`;
-          chip.addEventListener('click', () => {
-            const nextQty = qty >= cardObj.max ? 0 : qty + 1;
-            if (nextQty === 0) {
-              delete r.sbOut[cardObj.name];
-            } else {
-              r.sbOut[cardObj.name] = nextQty;
-            }
-            saveState();
-            renderActiveRound();
-          });
-          outWrap.appendChild(chip);
-        });
-      }
-      outSection.appendChild(outWrap);
-      sbCard.appendChild(outSection);
-
-      // IN Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0 from Sideboard)
-      const inSection = document.createElement('div');
-      inSection.innerHTML = `<label class="block text-xs font-bold text-emerald-400 mb-2">Cards IN — Sideboard (Tap to cycle 1x–max)</label>`;
-      const inWrap = document.createElement('div');
-      inWrap.className = 'flex flex-wrap gap-1.5';
-
-      if (dynamicInCards.length === 0) {
-        inWrap.innerHTML = `<span class="text-xs text-gray-500">No Sideboard cards parsed. Add cards under Sideboard: in Decklist tab.</span>`;
-      } else {
-        dynamicInCards.forEach(cardObj => {
-          const qty = r.sbIn[cardObj.name] || 0;
-          const selected = qty > 0;
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
-            selected
-              ? 'bg-emerald-600/25 text-emerald-200 border-emerald-500 font-bold'
-              : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
-          }`;
-          chip.innerHTML = selected
-            ? `<span>+ ${qty}x ${cardObj.name}</span>`
-            : `<span>${cardObj.name}</span>`;
-          chip.addEventListener('click', () => {
-            const nextQty = qty >= cardObj.max ? 0 : qty + 1;
-            if (nextQty === 0) {
-              delete r.sbIn[cardObj.name];
-            } else {
-              r.sbIn[cardObj.name] = nextQty;
-            }
-            saveState();
-            renderActiveRound();
-          });
-          inWrap.appendChild(chip);
-        });
-      }
-      inSection.appendChild(inWrap);
-      sbCard.appendChild(inSection);
-
-      container.appendChild(sbCard);
-
-      // 6. KEY TURN & TAKEAWAY NOTES
-      const notesCard = document.createElement('div');
-      notesCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3.5';
-      notesCard.innerHTML = `<span class="block text-xs font-bold uppercase tracking-wider text-gray-300">Match Notes & Rewind Log</span>`;
-
-      const noteFields = [
-        {
-          key: 'g1Turn',
-          label: 'G1 Key Turn / Decision',
-          placeholder: 'e.g., T3 held 2 Runes instead of playing Vex -> blew out Kai\'Sa swing with Rebuke...'
-        },
-        {
-          key: 'g2Turn',
-          label: 'G2 / G3 Key Turn / Decision',
-          placeholder: 'e.g., Star-Crossed bounced my spent Innovator + their buffed Irelia to steal tempo...'
-        },
-        {
-          key: 'takeaway',
-          label: '1 Takeaway / Fix',
-          placeholder: 'e.g., Don\'t push onto Grove without Spinning Axe backup when opponent holds 2 Chaos...'
-        }
-      ];
-
-      noteFields.forEach(nf => {
-        const block = document.createElement('div');
-        block.innerHTML = `<label class="block text-xs font-semibold text-gray-300 mb-1.5">${nf.label}</label>`;
-        const ta = document.createElement('textarea');
-        ta.rows = 2;
-        ta.value = r[nf.key] || '';
-        ta.placeholder = nf.placeholder;
-        ta.className = 'w-full bg-[#121316] border border-[#2E323D] focus:border-amber-500 rounded-xl p-3 text-xs text-white placeholder-gray-500 focus:outline-none resize-none leading-relaxed';
-        ta.addEventListener('input', (e) => {
-          r[nf.key] = e.target.value;
-          saveState();
-        });
-        block.appendChild(ta);
-        notesCard.appendChild(block);
-      });
-
-      container.appendChild(notesCard);
-    }
-
-    // =========================================================
-    // TAB 2: DECKLIST TXT EDITOR RENDERER
-    // =========================================================
-    function updateDecklistCountsBar() {
-      const parsed = getParsedDecklist();
-      const sumQty = arr => arr.reduce((acc, item) => acc + item.max, 0);
-
-      const mainTotal = sumQty(parsed.champion) + sumQty(parsed.mainDeck);
-      const sbTotal = sumQty(parsed.sideboard);
-      const bfTotal = sumQty(parsed.battlefields);
-      const runeTotal = sumQty(parsed.runes);
-
-      const bar = document.getElementById('decklist-counts-bar');
-      if (!bar) return;
-
-      bar.innerHTML = `
-        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Main+Ch</span>
-          <span class="text-xs font-extrabold ${mainTotal === 40 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${mainTotal} / 40</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Sideboard</span>
-          <span class="text-xs font-extrabold ${sbTotal <= 10 && sbTotal > 0 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${sbTotal} / 10</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Battlefields</span>
-          <span class="text-xs font-extrabold ${bfTotal === 3 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${bfTotal} / 3</span>
-        </div>
-        <div class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#121316]/70">
-          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Runes</span>
-          <span class="text-xs font-extrabold ${runeTotal === 12 ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${runeTotal} / 12</span>
-        </div>
-      `;
-    }
-
-    function renderDecklistTab() {
-      const textarea = document.getElementById('decklist-textarea');
-      if (textarea) {
-        textarea.value = state.decklistText || DEFAULT_DECKLIST_TEXT;
-      }
-      updateDecklistCountsBar();
-    }
-
-    function populateCardPresetDropdowns() {
-      const parsed = getParsedDecklist();
-      const cardNames = getAllDeckCardsList(parsed);
-      const mvpSelect = document.getElementById('mvp-preset');
-      const clunkySelect = document.getElementById('clunky-preset');
-      if (!mvpSelect || !clunkySelect) return;
-
-      mvpSelect.innerHTML = '<option value="">Quick Pick...</option>';
-      clunkySelect.innerHTML = '<option value="">Quick Pick...</option>';
-
-      cardNames.forEach(c => {
-        const opt1 = document.createElement('option');
-        opt1.value = c;
-        opt1.textContent = c;
-        mvpSelect.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = c;
-        opt2.textContent = c;
-        clunkySelect.appendChild(opt2);
-      });
-    }
-
-    // =========================================================
-    // TAB 3: SUMMARY & EXPORT RENDERER
-    // =========================================================
-    function renderSummaryTab() {
-      populateCardPresetDropdowns();
-
-      // Calculate Automated Insights
-      let playWins = 0, playTotal = 0;
-      let drawWins = 0, drawTotal = 0;
-      let totalWhiffs = 0;
-      let totalFuryIssues = 0;
-      let totalDeadGear = 0;
-      let meHolds = 0, oppHolds = 0;
-      let loggedCount = 0;
-
-      state.rounds.forEach(r => {
-        if (r.result || r.opponentLegend) loggedCount++;
-        if (r.playDraw === '1st' && r.result) {
-          playTotal++;
-          if (r.result === 'Win') playWins++;
-        }
-        if (r.playDraw === '2nd' && r.result) {
-          drawTotal++;
-          if (r.result === 'Win') drawWins++;
-        }
-        totalWhiffs += (Number(r.whiffedCombats) || 0);
-        totalFuryIssues += (Number(r.furyRuneIssues) || 0);
-        totalDeadGear += (Number(r.deadGearDraws) || 0);
-        if (r.holdTriggeredBy === 'Me') meHolds++;
-        if (r.holdTriggeredBy === 'Opponent') oppHolds++;
-      });
-
-      document.getElementById('insight-matches-count').textContent = `${loggedCount} Round${loggedCount === 1 ? '' : 's'} Active`;
-
-      const playPct = playTotal > 0 ? `${Math.round((playWins / playTotal) * 100)}% (${playWins}-${playTotal - playWins})` : '—';
-      const drawPct = drawTotal > 0 ? `${Math.round((drawWins / drawTotal) * 100)}% (${drawWins}-${drawTotal - drawWins})` : '—';
-
-      const grid = document.getElementById('automated-insights-grid');
-      grid.innerHTML = `
-        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
-          <div class="text-[11px] text-gray-400 font-medium">On Play (1st) Win Rate</div>
-          <div class="text-sm font-extrabold text-emerald-400 mt-0.5">${playPct}</div>
-        </div>
-        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
-          <div class="text-[11px] text-gray-400 font-medium">On Draw (2nd) Win Rate</div>
-          <div class="text-sm font-extrabold text-amber-400 mt-0.5">${drawPct}</div>
-        </div>
-        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
-          <div class="text-[11px] text-gray-400 font-medium">Whiffed Combats</div>
-          <div class="text-sm font-extrabold ${totalWhiffs > loggedCount && totalWhiffs > 0 ? 'text-rose-400' : 'text-white'} mt-0.5">${totalWhiffs} Total</div>
-        </div>
-        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
-          <div class="text-[11px] text-gray-400 font-medium">Fury Screw / Dead Gear</div>
-          <div class="text-sm font-extrabold ${totalFuryIssues + totalDeadGear > 2 ? 'text-rose-400' : 'text-white'} mt-0.5">${totalFuryIssues}F / ${totalDeadGear}G</div>
-        </div>
-        <div class="col-span-2 bg-[#121316] border border-[#2E323D] rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] text-gray-400 font-medium">Going-First Battlefield Hold Advantage</div>
-            <div class="text-xs font-bold text-gray-200 mt-0.5">Me: <span class="text-emerald-400">${meHolds}</span> • Opponent: <span class="text-rose-400">${oppHolds}</span></div>
-          </div>
-          <span class="text-[11px] font-bold px-2 py-1 rounded-lg ${meHolds >= oppHolds ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-            ${meHolds > oppHolds ? '+ Advantage' : (meHolds === oppHolds ? 'Even' : '− Opponent Favored')}
-          </span>
-        </div>
-      `;
-
-      // Sync Summary Inputs
-      document.getElementById('mvp-card').value = state.summary.mvpCard || '';
-      document.getElementById('clunky-card').value = state.summary.clunkyCard || '';
-      document.getElementById('habit-drill').value = state.summary.habitToDrill || '';
-
-      // Update Preview if open
-      const previewBox = document.getElementById('export-preview-box');
-      if (!previewBox.classList.contains('hidden')) {
-        document.getElementById('export-preview-content').textContent = generateFormattedKeepReport();
-      }
-    }
-
-    // Generate clean Markdown / Text matching user's Google Keep Tracker
-    function generateFormattedKeepReport() {
-      let wins = 0, losses = 0, draws = 0;
-      state.rounds.forEach(r => {
-        if (r.result === 'Win') wins++;
-        else if (r.result === 'Loss') losses++;
-        else if (r.result === 'Draw') draws++;
-      });
-
-      const finalRecord = draws > 0 ? `${wins} - ${losses} - ${draws}` : `${wins} - ${losses}`;
-      const activeLegend = getActiveLegendName(getParsedDecklist());
-      const lines = [];
-
-      lines.push(`DATE / EVENT: ${state.eventName || 'Nexus Night'} — ${state.eventDate || getTodayDateString()}`);
-      lines.push(`MY DECK: ${activeLegend}`);
-      lines.push(``);
-      lines.push(`## TONIGHT'S GOALS`);
-      GOALS_CONFIG.forEach(g => {
-        const mark = state.goals[g.id] ? '[x]' : '[ ]';
-        lines.push(`${mark} ${g.title}`);
-      });
-
-      state.rounds.forEach(r => {
-        const oppName = r.opponentLegend === 'Other'
-          ? (r.customLegend || 'Other')
-          : (r.opponentLegend || '[Opponent Legend]');
-        const resStr = r.result || 'W / L';
-        const scoreStr = r.score || '_ - _';
-        const pdStr = r.playDraw || '1st / 2nd';
-        const bfStr = r.battlefield || '—';
-        const holdStr = r.holdTriggeredBy ? ` (Hold: ${r.holdTriggeredBy})` : '';
-        const outStr = formatSideboardList(r.sbOut);
-        const inStr = formatSideboardList(r.sbIn);
-
-        lines.push(``);
-        lines.push(`---`);
-        lines.push(`## ROUND ${r.number} vs. ${oppName}`);
-        lines.push(`Result: ${resStr} (${scoreStr}) | Play/Draw: ${pdStr}`);
-        lines.push(`Battlefield: ${bfStr}${holdStr}`);
-        lines.push(`* G1 Key Turn / Decision: ${r.g1Turn || '—'}`);
-        lines.push(`* Sideboard Plan: OUT: [${outStr}] | IN: [${inStr}]`);
-        lines.push(`* G2/G3 Key Turn / Decision: ${r.g2Turn || '—'}`);
-        lines.push(`* Audits: Whiffed Combats: ${r.whiffedCombats} | Fury Screw: ${r.furyRuneIssues} | Dead Gear: ${r.deadGearDraws}`);
-        lines.push(`* 1 Takeaway / Fix: ${r.takeaway || '—'}`);
-      });
-
-      lines.push(``);
-      lines.push(`---`);
-      lines.push(`## NIGHT SUMMARY`);
-      lines.push(`* Final Record: ${finalRecord}`);
-      lines.push(`* MVP Card: ${state.summary.mvpCard || '—'}`);
-      lines.push(`* Clunkiest Card: ${state.summary.clunkyCard || '—'}`);
-      lines.push(`* #1 Habit to Drill This Week: ${state.summary.habitToDrill || '—'}`);
-
-      return lines.join('\n');
-    }
-
-    // Clipboard copy using reliable textarea + execCommand fallback for iFrame/PWA compatibility
-    function copyTextToClipboard(text) {
-      const tempArea = document.createElement('textarea');
-      tempArea.value = text;
-      tempArea.setAttribute('readonly', '');
-      tempArea.style.position = 'fixed';
-      tempArea.style.top = '-9999px';
-      tempArea.style.left = '-9999px';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      tempArea.setSelectionRange(0, 99999);
-
-      let success = false;
-      try {
-        success = document.execCommand('copy');
-      } catch (err) {
-        success = false;
-      }
-      document.body.removeChild(tempArea);
-
-      if (success) {
-        showToast('Copied formatted report for Keep!');
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast('Copied formatted report for Keep!'))
-          .catch(() => showToast('Could not auto-copy — use Preview box below'));
-      } else {
-        showToast('Could not auto-copy — use Preview box below');
-      }
-    }
-
-    // =========================================================
-    // INITIALIZATION & EVENT LISTENERS
-    // =========================================================
-    function initApp() {
-      // Populate Header Inputs
-      const eventNameInput = document.getElementById('event-name');
-      const eventDateInput = document.getElementById('event-date');
-
-      eventNameInput.value = state.eventName || 'Nexus Night';
-      eventDateInput.value = state.eventDate || getTodayDateString();
-
-      eventNameInput.addEventListener('input', (e) => {
-        state.eventName = e.target.value;
-        saveState();
-      });
-
-      eventDateInput.addEventListener('change', (e) => {
-        state.eventDate = e.target.value;
-        saveState();
-      });
-
-      // Collapsible Goals Header Button
-      document.getElementById('btn-toggle-goals-panel').addEventListener('click', () => {
-        state.goalsExpanded = !state.goalsExpanded;
-        saveState();
-        syncGoalsPanelVisibility();
-      });
-
-      // Decklist Tab Listeners
-      const decklistTextarea = document.getElementById('decklist-textarea');
-      decklistTextarea.addEventListener('input', (e) => {
-        state.decklistText = e.target.value;
-        pruneRoundsAgainstDecklist();
-        saveState();
-        updateDecklistCountsBar();
-        const badge = document.getElementById('decklist-sync-badge');
-        if (badge) badge.textContent = 'Synced';
-      });
-
-      document.getElementById('btn-apply-decklist').addEventListener('click', () => {
-        state.decklistText = decklistTextarea.value;
-        pruneRoundsAgainstDecklist();
-        saveState();
-        updateDecklistCountsBar();
-        populateCardPresetDropdowns();
-        showToast('Decklist applied to all rounds!');
-      });
-
-      document.getElementById('btn-copy-decklist-txt').addEventListener('click', () => {
-        copyTextToClipboard(state.decklistText || DEFAULT_DECKLIST_TEXT);
-        showToast('Copied .txt decklist to clipboard!');
-      });
-
-      document.getElementById('btn-export-decklist-txt').addEventListener('click', () => {
-        try {
-          const parsed = getParsedDecklist();
-          const legendSlug = getActiveLegendName(parsed)
-            .split(',')[0]
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-') || 'riftbound';
-          const textContent = state.decklistText || DEFAULT_DECKLIST_TEXT;
-          const dataStr = 'data:text/plain;charset=utf-8,' + encodeURIComponent(textContent);
-          const dlAnchor = document.createElement('a');
-          dlAnchor.setAttribute('href', dataStr);
-          dlAnchor.setAttribute('download', `${legendSlug}-decklist.txt`);
-          document.body.appendChild(dlAnchor);
-          dlAnchor.click();
-          dlAnchor.remove();
-          showToast(`Exported ${legendSlug}-decklist.txt!`);
-        } catch (err) {
-          showToast('Failed to export .txt file');
-        }
-      });
-
-      document.getElementById('input-import-decklist-txt').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const text = String(ev.target.result || '').trim();
-          if (!text) {
-            showToast('Selected .txt file is empty');
-            return;
-          }
-          state.decklistText = text;
-          decklistTextarea.value = text;
-          pruneRoundsAgainstDecklist();
-          saveState();
-          updateDecklistCountsBar();
-          populateCardPresetDropdowns();
-          showToast('Imported .txt decklist & updated rounds!');
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('btn-reset-decklist').addEventListener('click', () => {
-        state.decklistText = DEFAULT_DECKLIST_TEXT;
-        decklistTextarea.value = DEFAULT_DECKLIST_TEXT;
-        pruneRoundsAgainstDecklist();
-        saveState();
-        updateDecklistCountsBar();
-        populateCardPresetDropdowns();
-        showToast('Restored default Draven list!');
-      });
-
-      // Populate Card Dropdown Presets in Summary Tab
-      populateCardPresetDropdowns();
-      const mvpSelect = document.getElementById('mvp-preset');
-      const clunkySelect = document.getElementById('clunky-preset');
-
-      mvpSelect.addEventListener('change', (e) => {
-        if (e.target.value) {
-          state.summary.mvpCard = e.target.value;
-          document.getElementById('mvp-card').value = e.target.value;
-          saveState();
-        }
-      });
-
-      clunkySelect.addEventListener('change', (e) => {
-        if (e.target.value) {
-          state.summary.clunkyCard = e.target.value;
-          document.getElementById('clunky-card').value = e.target.value;
-          saveState();
-        }
-      });
-
-      document.getElementById('mvp-card').addEventListener('input', (e) => {
-        state.summary.mvpCard = e.target.value;
-        saveState();
-      });
-
-      document.getElementById('clunky-card').addEventListener('input', (e) => {
-        state.summary.clunkyCard = e.target.value;
-        saveState();
-      });
-
-      document.getElementById('habit-drill').addEventListener('input', (e) => {
-        state.summary.habitToDrill = e.target.value;
-        saveState();
-      });
-
-      // Bottom Nav Listeners
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab(btn.dataset.tab);
-        });
-      });
-
-      // Copy Report Button
-      document.getElementById('btn-copy-report').addEventListener('click', () => {
-        const report = generateFormattedKeepReport();
-        copyTextToClipboard(report);
-      });
-
-      // Toggle Preview Box
-      document.getElementById('btn-toggle-preview').addEventListener('click', () => {
-        const box = document.getElementById('export-preview-box');
-        const label = document.getElementById('preview-btn-label');
-        const isHidden = box.classList.contains('hidden');
-        if (isHidden) {
-          document.getElementById('export-preview-content').textContent = generateFormattedKeepReport();
-          box.classList.remove('hidden');
-          label.textContent = 'Hide Export Preview';
+        ], r.holdResult, 'hold');
+        html += '  </div>';
+        html += '</div>';
+
+        // 4. SIDEBOARD QUANTITY PICKER (CARDS OUT & CARDS IN)
+        var totalOut = sumQuantities(r.sbOut);
+        var totalIn = sumQuantities(r.sbIn);
+        var mismatchColor = totalOut !== totalIn ? '#fbbf24' : '#9ca3af';
+
+        html += '<div class="card">';
+        html += '  <div class="card-header">';
+        html += '    <h2 class="card-title">Sideboard Plan (G2 / G3)</h2>';
+        html += '    <span style="font-size:11.5px;font-weight:800;color:' + mismatchColor + ';">OUT: ' + totalOut + ' | IN: ' + totalIn + '</span>';
+        html += '  </div>';
+
+        // Cards OUT
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span style="color:#fb7185;">Cards OUT (MainDeck)</span><span class="field-hint">Tap cycles 0 → 1x → max</span></div>';
+        html += '    <div class="pill-wrap">';
+        if (outCards.length === 0) {
+          html += '<span style="font-size:11.5px;color:var(--text-muted);">No MainDeck cards found in Decklist tab.</span>';
         } else {
-          box.classList.add('hidden');
-          label.textContent = 'Preview Export Text';
+          outCards.forEach(function (c) {
+            var q = r.sbOut[c.name] || 0;
+            var active = q > 0;
+            html += '<button type="button" class="sb-chip ' + (active ? 'out-active' : '') + '" data-action="cycle-sb" data-side="out" data-card="' + escapeHtml(c.name) + '" data-max="' + c.max + '" onclick="window.__appCycleSideboard(\'out\', \'' + escapeHtml(c.name).replace(/'/g, "\\'") + '\', ' + c.max + ')">';
+            if (active) {
+              html += '<span class="qty-badge">-' + q + 'x</span><span>' + escapeHtml(c.name) + '</span>';
+            } else {
+              html += '<span>' + escapeHtml(c.name) + '</span>';
+            }
+            html += '</button>';
+          });
         }
-      });
+        html += '    </div>';
+        html += '  </div>';
 
-      // JSON Export
-      document.getElementById('btn-export-json').addEventListener('click', () => {
+        // Cards IN
+        html += '  <div class="field-group">';
+        html += '    <div class="field-label"><span style="color:#34d399;">Cards IN (Sideboard)</span><span class="field-hint">Tap cycles 0 → 1x → max</span></div>';
+        html += '    <div class="pill-wrap">';
+        if (inCards.length === 0) {
+          html += '<span style="font-size:11.5px;color:var(--text-muted);">No Sideboard cards found in Decklist tab.</span>';
+        } else {
+          inCards.forEach(function (c) {
+            var q = r.sbIn[c.name] || 0;
+            var active = q > 0;
+            html += '<button type="button" class="sb-chip ' + (active ? 'in-active' : '') + '" data-action="cycle-sb" data-side="in" data-card="' + escapeHtml(c.name) + '" data-max="' + c.max + '" onclick="window.__appCycleSideboard(\'in\', \'' + escapeHtml(c.name).replace(/'/g, "\\'") + '\', ' + c.max + ')">';
+            if (active) {
+              html += '<span class="qty-badge">+' + q + 'x</span><span>' + escapeHtml(c.name) + '</span>';
+            } else {
+              html += '<span>' + escapeHtml(c.name) + '</span>';
+            }
+            html += '</button>';
+          });
+        }
+        html += '    </div>';
+        html += '  </div>';
+        html += '</div>';
+
+        // 5. MATCH NOTES & REWIND LOG
+        html += '<div class="card" style="display:flex;flex-direction:column;gap:11px;">';
+        html += '  <h2 class="card-title">Match Notes &amp; Rewind Log</h2>';
+
+        html += '  <div>';
+        html += '    <label class="field-label">G1 Key Turn / Decision</label>';
+        html += '    <textarea class="text-area" rows="2" data-round-input="g1Turn" placeholder="e.g., T3 held 2 Runes instead of tapping out -> blew out swing with Rebuke...">' + escapeHtml(r.g1Turn) + '</textarea>';
+        html += '  </div>';
+
+        html += '  <div>';
+        html += '    <label class="field-label">G2 / G3 Key Turn / Decision</label>';
+        html += '    <textarea class="text-area" rows="2" data-round-input="g2Turn" placeholder="e.g., Star-Crossed bounced spent 2-drop + enemy buffed carry...">' + escapeHtml(r.g2Turn) + '</textarea>';
+        html += '  </div>';
+
+        html += '  <div>';
+        html += '    <label class="field-label">Whiffed Combats &amp; Rune Issues</label>';
+        html += '    <textarea class="text-area" rows="2" data-round-input="whiffsAndRunes" placeholder="e.g., 1 whiffed combat into open Chaos; stuck on 1 Fury Rune G2...">' + escapeHtml(r.whiffsAndRunes) + '</textarea>';
+        html += '  </div>';
+
+        html += '  <div>';
+        html += '    <label class="field-label">1 Takeaway / Fix</label>';
+        html += '    <textarea class="text-area" rows="2" data-round-input="takeaway" placeholder="e.g., Stage units in base instead of conquering without Spinning Axe backup...">' + escapeHtml(r.takeaway) + '</textarea>';
+        html += '  </div>';
+        html += '</div>';
+
+        container.innerHTML = html;
+      }
+
+      /* ======================================================================
+         SUMMARY VIEW RENDERER & KEEP REPORT FORMATTER
+         ====================================================================== */
+      function renderSummaryView() {
+        var parsed = parseDecklist(state.decklistText);
+        var cardNames = getAllUniqueCardNames(parsed);
+
+        var mvpSel = document.getElementById('select-mvp-preset');
+        var clunkySel = document.getElementById('select-clunky-preset');
+        if (mvpSel && clunkySel) {
+          var optsHtml = '<option value="">Quick Pick...</option>';
+          cardNames.forEach(function (name) {
+            optsHtml += '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+          });
+          mvpSel.innerHTML = optsHtml;
+          clunkySel.innerHTML = optsHtml;
+        }
+
+        var mvpIn = document.getElementById('input-mvp-card');
+        var clunkyIn = document.getElementById('input-clunky-card');
+        var habitIn = document.getElementById('input-habit-drill');
+        if (mvpIn) mvpIn.value = state.summary.mvpCard || '';
+        if (clunkyIn) clunkyIn.value = state.summary.clunkyCard || '';
+        if (habitIn) habitIn.value = state.summary.habitToDrill || '';
+
+        var logged = 0;
+        var playW = 0, playTotal = 0;
+        var drawW = 0, drawTotal = 0;
+        var wonHold = 0, oppStole = 0;
+
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk) {
+          var r = state.rounds[rk];
+          if (r.result || r.opponentLegend) logged++;
+          if (r.playDraw === '1st' && r.result) {
+            playTotal++;
+            if (r.result === 'Win') playW++;
+          }
+          if (r.playDraw === '2nd' && r.result) {
+            drawTotal++;
+            if (r.result === 'Win') drawW++;
+          }
+          if (r.holdResult === 'Won Hold') wonHold++;
+          if (r.holdResult === 'Opp Stole') oppStole++;
+        });
+
+        var countLabel = document.getElementById('summary-active-count');
+        if (countLabel) countLabel.textContent = logged + ' / 4 Rounds Logged';
+
+        var playText = playTotal > 0 ? (Math.round((playW / playTotal) * 100) + '% (' + playW + '-' + (playTotal - playW) + ')') : '—';
+        var drawText = drawTotal > 0 ? (Math.round((drawW / drawTotal) * 100) + '% (' + drawW + '-' + (drawTotal - drawW) + ')') : '—';
+
+        var insightsGrid = document.getElementById('summary-insights-grid');
+        if (insightsGrid) {
+          insightsGrid.innerHTML =
+            '<div class="insight-box">' +
+              '<div class="insight-label">On Play (1st) Win Rate</div>' +
+              '<div class="insight-val text-emerald">' + playText + '</div>' +
+            '</div>' +
+            '<div class="insight-box">' +
+              '<div class="insight-label">On Draw (2nd) Win Rate</div>' +
+              '<div class="insight-val text-gold">' + drawText + '</div>' +
+            '</div>' +
+            '<div class="insight-box" style="grid-column:span 2;">' +
+              '<div class="insight-label">Going-First Battlefield Holds</div>' +
+              '<div class="insight-val" style="font-size:12.5px;">Won Hold: <span class="text-emerald">' + wonHold + '</span> &nbsp;•&nbsp; Opp Stole: <span class="text-crimson">' + oppStole + '</span></div>' +
+            '</div>';
+        }
+
+        var pre = document.getElementById('report-preview-pre');
+        if (pre && !pre.classList.contains('hidden')) {
+          pre.textContent = buildFormattedKeepReport();
+        }
+      }
+
+      function buildFormattedKeepReport() {
+        var parsed = parseDecklist(state.decklistText);
+        var activeLegend = parsed.legend.length > 0 ? parsed.legend[0].name : 'Draven, Glorious Executioner';
+
+        var wins = 0, losses = 0, draws = 0;
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk) {
+          var res = state.rounds[rk].result;
+          if (res === 'Win') wins++;
+          else if (res === 'Loss') losses++;
+          else if (res === 'Draw') draws++;
+        });
+
+        var recordStr = draws > 0 ? (wins + ' - ' + losses + ' - ' + draws) : (wins + ' - ' + losses);
+        var lines = [];
+
+        lines.push('DATE / EVENT: ' + (state.eventName || 'Nexus Night') + ' — ' + (state.eventDate || getTodayISO()));
+        lines.push('MY DECK: ' + activeLegend);
+        lines.push('');
+        lines.push("## TONIGHT'S GOALS");
+        GOALS_LIST.forEach(function (g) {
+          lines.push((state.goals[g.id] ? '[x] ' : '[ ] ') + g.title);
+        });
+
+        ['r1', 'r2', 'r3', 'r4'].forEach(function (rk) {
+          var r = state.rounds[rk];
+          var opp = r.opponentLegend === 'Other' ? (r.customLegend || 'Other') : (r.opponentLegend || '[Opponent Legend]');
+          var res = r.result || 'W / L';
+          var sc = r.score || '_ - _';
+          var pd = r.playDraw || '1st / 2nd';
+          var bf = r.battlefield || '—';
+          var hold = r.holdResult ? (' (' + r.holdResult + ')') : '';
+          var outStr = formatSideboardText(r.sbOut);
+          var inStr = formatSideboardText(r.sbIn);
+
+          lines.push('');
+          lines.push('---');
+          lines.push('## ROUND ' + r.number + ' vs. ' + opp);
+          lines.push('Result: ' + res + ' (' + sc + ') | Play/Draw: ' + pd);
+          lines.push('Battlefield: ' + bf + hold);
+          lines.push('* G1 Key Turn / Decision: ' + (r.g1Turn || '—'));
+          lines.push('* Sideboard Plan: OUT: [' + outStr + '] | IN: [' + inStr + ']');
+          lines.push('* G2/G3 Key Turn / Decision: ' + (r.g2Turn || '—'));
+          lines.push('* Whiffed Combats / Rune Issues: ' + (r.whiffsAndRunes || '—'));
+          lines.push('* 1 Takeaway / Fix: ' + (r.takeaway || '—'));
+        });
+
+        lines.push('');
+        lines.push('---');
+        lines.push('## NIGHT SUMMARY');
+        lines.push('* Final Record: ' + recordStr);
+        lines.push('* MVP Card: ' + (state.summary.mvpCard || '—'));
+        lines.push('* Clunkiest Card: ' + (state.summary.clunkyCard || '—'));
+        lines.push('* #1 Habit to Drill This Week: ' + (state.summary.habitToDrill || '—'));
+
+        return lines.join('\n');
+      }
+
+      /* ======================================================================
+         DECKLIST VIEW RENDERER
+         ====================================================================== */
+      function updateDecklistCountsStrip() {
+        var strip = document.getElementById('decklist-counts-strip');
+        if (!strip) return;
+
+        var parsed = parseDecklist(state.decklistText);
+        var sumArr = function (arr) {
+          var t = 0;
+          arr.forEach(function (x) { t += x.max; });
+          return t;
+        };
+
+        var mainCh = sumArr(parsed.champion) + sumArr(parsed.mainDeck);
+        var sb = sumArr(parsed.sideboard);
+        var bf = sumArr(parsed.battlefields);
+        var runes = sumArr(parsed.runes);
+
+        strip.innerHTML =
+          '<div class="stat-box">' +
+            '<span class="stat-label">Main+Ch</span>' +
+            '<span class="stat-val ' + (mainCh === 40 ? 'text-emerald' : 'text-gold') + '">' + mainCh + ' / 40</span>' +
+          '</div>' +
+          '<div class="stat-box">' +
+            '<span class="stat-label">Sideboard</span>' +
+            '<span class="stat-val ' + (sb > 0 && sb <= 10 ? 'text-emerald' : 'text-gold') + '">' + sb + ' / 10</span>' +
+          '</div>' +
+          '<div class="stat-box">' +
+            '<span class="stat-label">Battlefields</span>' +
+            '<span class="stat-val ' + (bf === 3 ? 'text-emerald' : 'text-gold') + '">' + bf + ' / 3</span>' +
+          '</div>' +
+          '<div class="stat-box">' +
+            '<span class="stat-label">Runes</span>' +
+            '<span class="stat-val ' + (runes === 12 ? 'text-emerald' : 'text-gold') + '">' + runes + ' / 12</span>' +
+          '</div>';
+      }
+
+      function renderDecklistView() {
+        var ta = document.getElementById('textarea-decklist');
+        if (ta && ta.value !== state.decklistText) {
+          ta.value = state.decklistText;
+        }
+        updateDecklistCountsStrip();
+      }
+
+      /* ======================================================================
+         MAIN TAB CONTROLLER
+         ====================================================================== */
+      function setActiveTab(tabId) {
+        var valid = ['r1', 'r2', 'r3', 'r4', 'summary', 'decklist'];
+        if (valid.indexOf(tabId) === -1) tabId = 'r1';
+
+        state.activeTab = tabId;
+        saveStateSafe();
+
+        // Highlight active tab button
+        var tabBtns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < tabBtns.length; i++) {
+          var btn = tabBtns[i];
+          if (btn.getAttribute('data-tab') === tabId) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+
+        // Show / Hide views
+        var viewRound = document.getElementById('view-round');
+        var viewSummary = document.getElementById('view-summary');
+        var viewDecklist = document.getElementById('view-decklist');
+
+        if (tabId === 'summary') {
+          if (viewRound) viewRound.classList.add('hidden');
+          if (viewDecklist) viewDecklist.classList.add('hidden');
+          if (viewSummary) {
+            viewSummary.classList.remove('hidden');
+            renderSummaryView();
+          }
+        } else if (tabId === 'decklist') {
+          if (viewRound) viewRound.classList.add('hidden');
+          if (viewSummary) viewSummary.classList.add('hidden');
+          if (viewDecklist) {
+            viewDecklist.classList.remove('hidden');
+            renderDecklistView();
+          }
+        } else {
+          if (viewSummary) viewSummary.classList.add('hidden');
+          if (viewDecklist) viewDecklist.classList.add('hidden');
+          if (viewRound) {
+            viewRound.classList.remove('hidden');
+            renderActiveRoundView();
+          }
+        }
+      }
+
+      /* ======================================================================
+         GLOBAL INLINE + DELEGATED ACTION HANDLERS
+         ====================================================================== */
+      window.__appSwitchTab = function (tabId) {
+        setActiveTab(tabId);
+      };
+
+      window.__appToggleGoalsPanel = function () {
+        state.goalsExpanded = !state.goalsExpanded;
+        saveStateSafe();
+        renderGoalsPanel();
+      };
+
+      window.__appToggleGoal = function (goalId) {
+        state.goals[goalId] = !state.goals[goalId];
+        saveStateSafe();
+        renderGoalsPanel();
+      };
+
+      window.__appSelectLegend = function (legendName) {
+        var r = state.rounds[state.activeTab];
+        if (!r) return;
+        r.opponentLegend = (r.opponentLegend === legendName) ? '' : legendName;
+        saveStateSafe();
+        renderActiveRoundView();
+      };
+
+      window.__appToggleRadio = function (field, value) {
+        var r = state.rounds[state.activeTab];
+        if (!r) return;
+        // Tapping an already-selected option deselects it back to empty
+        r[field] = (r[field] === value) ? '' : value;
+        saveStateSafe();
+        renderActiveRoundView();
+      };
+
+      window.__appCycleSideboard = function (side, cardName, maxCopies) {
+        var r = state.rounds[state.activeTab];
+        if (!r) return;
+        var targetMap = side === 'out' ? r.sbOut : r.sbIn;
+        var current = parseInt(targetMap[cardName], 10) || 0;
+        var next = current >= maxCopies ? 0 : current + 1;
+        if (next === 0) {
+          delete targetMap[cardName];
+        } else {
+          targetMap[cardName] = next;
+        }
+        saveStateSafe();
+        renderActiveRoundView();
+      };
+
+      function copyWithFallback(text, successMsg) {
+        var copied = false;
         try {
-          const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
-          const dlAnchor = document.createElement('a');
-          dlAnchor.setAttribute('href', dataStr);
-          dlAnchor.setAttribute('download', `riftbound-draven-${state.eventDate || 'log'}.json`);
-          document.body.appendChild(dlAnchor);
-          dlAnchor.click();
-          dlAnchor.remove();
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {
+          copied = false;
+        }
+
+        if (copied) {
+          showToast(successMsg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(function () { showToast(successMsg); })
+            .catch(function () { showToast('Copy blocked — use Preview text box'); });
+        } else {
+          showToast('Copy blocked — use Preview text box');
+        }
+      }
+
+      window.__appCopyKeepReport = function () {
+        var report = buildFormattedKeepReport();
+        copyWithFallback(report, 'Copied formatted Keep report!');
+      };
+
+      window.__appToggleReportPreview = function () {
+        var pre = document.getElementById('report-preview-pre');
+        var lbl = document.getElementById('preview-toggle-label');
+        if (!pre) return;
+        if (pre.classList.contains('hidden')) {
+          pre.textContent = buildFormattedKeepReport();
+          pre.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Hide Export Preview';
+        } else {
+          pre.classList.add('hidden');
+          if (lbl) lbl.textContent = 'Preview Export Text';
+        }
+      };
+
+      window.__appExportJson = function () {
+        try {
+          var payload = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+          var a = document.createElement('a');
+          a.href = payload;
+          a.download = 'riftbound-logger-' + (state.eventDate || 'backup') + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
           showToast('Exported JSON backup!');
         } catch (err) {
-          showToast('JSON export failed');
+          showToast('Could not export JSON');
         }
-      });
+      };
 
-      // JSON Import
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const imported = JSON.parse(ev.target.result);
-            const def = getDefaultState();
-            state = {
-              ...def,
-              ...imported,
-              goals: { ...def.goals, ...(imported.goals || {}) },
-              summary: { ...def.summary, ...(imported.summary || {}) },
-              rounds: Array.isArray(imported.rounds) && imported.rounds.length > 0 ? imported.rounds : def.rounds
-            };
-            saveState();
-            eventNameInput.value = state.eventName;
-            eventDateInput.value = state.eventDate;
-            renderGoals();
-            switchTab(state.activeTab || 'goals');
-            showToast('Imported match log!');
-          } catch (err) {
-            showToast('Invalid JSON file');
+      window.__appResetNight = function () {
+        var btn = document.getElementById('btn-reset-night');
+        if (!resetArmed) {
+          resetArmed = true;
+          if (btn) {
+            btn.textContent = 'Tap Again to Clear';
+            btn.classList.add('armed');
           }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
+          clearTimeout(resetArmedTimer);
+          resetArmedTimer = setTimeout(function () {
+            resetArmed = false;
+            if (btn) {
+              btn.textContent = 'Reset Night';
+              btn.classList.remove('armed');
+            }
+          }, 3500);
+          return;
+        }
 
-      // Reset Night Modal Controls
-      const modal = document.getElementById('reset-modal');
-      document.getElementById('btn-reset-modal').addEventListener('click', () => {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
+        // Confirmed on second tap
+        clearTimeout(resetArmedTimer);
+        resetArmed = false;
+        if (btn) {
+          btn.textContent = 'Reset Night';
+          btn.classList.remove('armed');
+        }
 
-      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
+        var keptDecklist = state.decklistText;
+        state = createDefaultState();
+        state.decklistText = keptDecklist;
+        saveStateSafe();
 
-      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-        const preservedDecklist = state.decklistText || DEFAULT_DECKLIST_TEXT;
-        state = getDefaultState();
-        state.decklistText = preservedDecklist;
-        saveState();
-        eventNameInput.value = state.eventName;
-        eventDateInput.value = state.eventDate;
-        syncGoalsPanelVisibility();
-        renderGoals();
-        switchTab('rounds');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        showToast('Cleared rounds for a fresh Nexus Night!');
-      });
+        var evName = document.getElementById('input-event-name');
+        var evDate = document.getElementById('input-event-date');
+        if (evName) evName.value = state.eventName;
+        if (evDate) evDate.value = state.eventDate;
 
-      // Initial Render
-      syncGoalsPanelVisibility();
-      renderGoals();
-      updateHeaderStats();
-      switchTab(state.activeTab || 'rounds');
-    }
+        renderGoalsPanel();
+        setActiveTab('r1');
+        showToast('Cleared rounds for fresh Nexus Night!');
+      };
 
-    window.addEventListener('DOMContentLoaded', initApp);
+      window.__appExportTxt = function () {
+        try {
+          var parsed = parseDecklist(state.decklistText);
+          var slug = (parsed.legend.length > 0 ? parsed.legend[0].name.split(',')[0].trim() : 'draven')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-') || 'riftbound';
+          var href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(state.decklistText);
+          var a = document.createElement('a');
+          a.href = href;
+          a.download = slug + '-decklist.txt';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Exported ' + slug + '-decklist.txt!');
+        } catch (err) {
+          showToast('Could not export .txt file');
+        }
+      };
+
+      window.__appCopyTxt = function () {
+        copyWithFallback(state.decklistText, 'Copied .txt decklist to clipboard!');
+      };
+
+      window.__appResetDecklist = function () {
+        state.decklistText = DEFAULT_DECKLIST_TEXT;
+        pruneSideboardQuantitiesAgainstDecklist();
+        saveStateSafe();
+        renderDecklistView();
+        showToast('Restored default Draven list!');
+      };
+
+      window.__appApplyDecklist = function () {
+        var ta = document.getElementById('textarea-decklist');
+        if (ta) {
+          state.decklistText = ta.value;
+        }
+        pruneSideboardQuantitiesAgainstDecklist();
+        saveStateSafe();
+        updateDecklistCountsStrip();
+        showToast('Decklist synced to all rounds!');
+      };
+
+      /* ======================================================================
+         BOOTSTRAP & DELEGATED INPUT LISTENERS
+         ====================================================================== */
+      function initApp() {
+        var evName = document.getElementById('input-event-name');
+        var evDate = document.getElementById('input-event-date');
+        if (evName) {
+          evName.value = state.eventName;
+          evName.addEventListener('input', function (e) {
+            state.eventName = e.target.value;
+            saveStateSafe();
+          });
+        }
+        if (evDate) {
+          evDate.value = state.eventDate;
+          evDate.addEventListener('change', function (e) {
+            state.eventDate = e.target.value;
+            saveStateSafe();
+          });
+        }
+
+        // Delegated live input listener for round textareas, summary fields, and decklist textarea
+        document.body.addEventListener('input', function (e) {
+          var target = e.target;
+          if (!target) return;
+
+          var roundField = target.getAttribute('data-round-input');
+          if (roundField) {
+            var r = state.rounds[state.activeTab];
+            if (r) {
+              r[roundField] = target.value;
+              saveStateSafe();
+            }
+            return;
+          }
+
+          if (target.id === 'textarea-decklist') {
+            state.decklistText = target.value;
+            pruneSideboardQuantitiesAgainstDecklist();
+            saveStateSafe();
+            updateDecklistCountsStrip();
+            return;
+          }
+
+          if (target.id === 'input-mvp-card') {
+            state.summary.mvpCard = target.value;
+            saveStateSafe();
+          } else if (target.id === 'input-clunky-card') {
+            state.summary.clunkyCard = target.value;
+            saveStateSafe();
+          } else if (target.id === 'input-habit-drill') {
+            state.summary.habitToDrill = target.value;
+            saveStateSafe();
+          }
+        });
+
+        // Delegated change listener for Summary dropdowns & File imports
+        document.body.addEventListener('change', function (e) {
+          var target = e.target;
+          if (!target) return;
+
+          if (target.id === 'select-mvp-preset' && target.value) {
+            state.summary.mvpCard = target.value;
+            var mvpInput = document.getElementById('input-mvp-card');
+            if (mvpInput) mvpInput.value = target.value;
+            saveStateSafe();
+            return;
+          }
+
+          if (target.id === 'select-clunky-preset' && target.value) {
+            state.summary.clunkyCard = target.value;
+            var clunkyInput = document.getElementById('input-clunky-card');
+            if (clunkyInput) clunkyInput.value = target.value;
+            saveStateSafe();
+            return;
+          }
+
+          if (target.id === 'input-import-txt' && target.files && target.files[0]) {
+            var txtFile = target.files[0];
+            var txtReader = new FileReader();
+            txtReader.onload = function (ev) {
+              var content = String(ev.target.result || '').trim();
+              if (!content) {
+                showToast('Imported .txt file was empty');
+                return;
+              }
+              state.decklistText = content;
+              pruneSideboardQuantitiesAgainstDecklist();
+              saveStateSafe();
+              renderDecklistView();
+              showToast('Imported .txt decklist!');
+            };
+            txtReader.readAsText(txtFile);
+            target.value = '';
+            return;
+          }
+
+          if (target.id === 'input-import-json' && target.files && target.files[0]) {
+            var jsonFile = target.files[0];
+            var jsonReader = new FileReader();
+            jsonReader.onload = function (ev) {
+              try {
+                var parsedObj = JSON.parse(String(ev.target.result || '{}'));
+                state = mergeSavedState(parsedObj);
+                saveStateSafe();
+                if (evName) evName.value = state.eventName;
+                if (evDate) evDate.value = state.eventDate;
+                renderGoalsPanel();
+                setActiveTab(state.activeTab);
+                showToast('Imported JSON session!');
+              } catch (err) {
+                showToast('Invalid JSON backup file');
+              }
+            };
+            jsonReader.readAsText(jsonFile);
+            target.value = '';
+          }
+        });
+
+        // Initial render
+        renderGoalsPanel();
+        updateHeaderAndTabs();
+        setActiveTab(state.activeTab);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
   </script>
 </body>
 </html>
