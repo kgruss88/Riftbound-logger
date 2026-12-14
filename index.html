@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Riftbound Match Logger — Draven</title>
+
+  <!-- Google Fonts: Inter & Cinzel for subtle Noxus flair -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          },
+          colors: {
+            noxus: {
+              bg: '#121316',
+              surface: '#1C1E24',
+              elevated: '#252830',
+              border: '#2E323D',
+              crimson: '#E11D48',
+              crimsonDark: '#9F1239',
+              gold: '#F59E0B',
+              goldDark: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & mobile tap optimizations */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0B0C0E;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Hide scrollbars on horizontal pill bars while maintaining scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom date input icon styling for dark mode */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(0.8);
+      cursor: pointer;
+    }
+
+    /* Subtle Noxus top accent glow */
+    .noxus-glow {
+      box-shadow: 0 -2px 24px rgba(225, 29, 72, 0.14);
+    }
+
+    /* Smooth transitions */
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#0B0C0E] text-gray-100 antialiased selection:bg-rose-600 selection:text-white">
+
+  <!-- Mobile-First App Container (Max 480px centered on desktop, full width on mobile) -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-[#121316] flex flex-col relative shadow-2xl border-x border-[#2E323D]/60">
+
+    <!-- STICKY TOP HEADER & LIVE SUMMARY -->
+    <header class="sticky top-0 z-30 bg-[#121316]/95 backdrop-blur-md border-b border-[#2E323D] px-4 pt-3.5 pb-3">
+      <!-- Title Row -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <!-- Draven Spinning Axe SVG Emblem -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 p-[1.5px] shadow-md shrink-0">
+            <div class="w-full h-full bg-[#1C1E24] rounded-[10px] flex items-center justify-center">
+              <svg class="w-5 h-5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 3.5c3.5 1.5 6 5 6 8.5s-2.5 7-6 8.5c1.5-2.5 2-5.5 2-8.5s-.5-6-2-8.5z"/>
+                <path d="M9.5 3.5c-3.5 1.5-6 5-6 8.5s2.5 7 6 8.5c-1.5-2.5-2-5.5-2-8.5s.5-6 2-8.5z"/>
+                <line x1="12" y1="2" x2="12" y2="22"/>
+                <circle cx="12" cy="12" r="2.5" fill="#F59E0B" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Riftbound Logger</h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">Draven</span>
+            </div>
+            <p class="text-[11px] text-gray-400 font-medium">Glorious Executioner • Fury / Chaos</p>
+          </div>
+        </div>
+
+        <!-- Quick Save Status Badge -->
+        <div id="save-indicator" class="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-lg">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Saved</span>
+        </div>
+      </div>
+
+      <!-- Event Name & Date Inputs -->
+      <div class="grid grid-cols-5 gap-2 mb-3">
+        <div class="col-span-3 relative">
+          <input
+            type="text"
+            id="event-name"
+            placeholder="Event Name"
+            class="w-full h-9 bg-[#1C1E24] border border-[#2E323D] focus:border-amber-500 rounded-xl px-3 text-xs font-semibold text-gray-100 placeholder-gray-500 focus:outline-none transition-colors"
+          />
+        </div>
+        <div class="col-span-2 relative">
+          <input
+            type="date"
+            id="event-date"
+            class="w-full h-9 bg-[#1C1E24] border border-[#2E323D] focus:border-amber-500 rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:outline-none transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- Live Stats Pill Bar -->
+      <div class="grid grid-cols-4 gap-1.5 bg-[#1C1E24] p-1.5 rounded-xl border border-[#2E323D]">
+        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Record</span>
+          <span id="stat-record" class="text-xs font-extrabold text-white mt-0.5">0W - 0L</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Win %</span>
+          <span id="stat-winrate" class="text-xs font-extrabold text-amber-400 mt-0.5">—</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Whiffs</span>
+          <span id="stat-whiffs" class="text-xs font-extrabold text-gray-200 mt-0.5">0</span>
+        </div>
+        <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-[#121316]/60">
+          <span class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Goals</span>
+          <span id="stat-goals" class="text-xs font-extrabold text-emerald-400 mt-0.5">0 / 4</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT AREA -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: TONIGHT'S GOALS                                    -->
+      <!-- ========================================================= -->
+      <section id="tab-goals" class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Tonight's Process Goals</h2>
+            <p class="text-xs text-gray-400">Tap each focus area as you execute it across rounds</p>
+          </div>
+          <span id="goals-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            0 of 4 Done
+          </span>
+        </div>
+
+        <!-- Goal Cards Container -->
+        <div id="goals-list" class="space-y-3"></div>
+
+        <!-- Quick Draven Reminder Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-rose-950/50 via-[#1C1E24] to-amber-950/30 border border-rose-500/25 p-3.5 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-amber-400 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div class="text-xs leading-relaxed text-gray-300">
+            <span class="font-bold text-white block mb-0.5">Pre-Combat Discipline Check:</span>
+            Draven only draws when your unit <span class="text-amber-400 font-semibold">wins and survives</span>. Before moving onto a Battlefield, count enemy open Runes and confirm you hold a Reaction (<span class="text-rose-400 font-medium">Spinning Axe, Edge of Night, Rebuke, Switcheroo</span>).
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: ROUNDS LOGGER                                      -->
+      <!-- ========================================================= -->
+      <section id="tab-rounds" class="hidden space-y-4">
+        <!-- Round Selector Bar -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="round-tabs-bar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Active Round Form Container -->
+        <div id="round-form-container" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: SUMMARY & EXPORT                                   -->
+      <!-- ========================================================= -->
+      <section id="tab-summary" class="hidden space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Night Summary & Post-Mortem</h2>
+          <p class="text-xs text-gray-400">Review automated trends and export your Keep report</p>
+        </div>
+
+        <!-- Automated Insights Card -->
+        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-[#2E323D] pb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              Automated Performance Audit
+            </span>
+            <span id="insight-matches-count" class="text-[11px] font-semibold text-gray-400">0 Logged</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5" id="automated-insights-grid">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Night Reflection Inputs -->
+        <div class="bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">Deck & Habit Takeaways</h3>
+
+          <!-- MVP Card -->
+          <div>
+            <label class="block text-xs font-semibold text-emerald-400 mb-1.5">MVP Card Tonight</label>
+            <div class="flex gap-2">
+              <select id="mvp-preset" class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:border-emerald-500 focus:outline-none">
+                <option value="">Quick Pick...</option>
+              </select>
+              <input type="text" id="mvp-card" placeholder="Or type card name..." class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-3 text-xs font-medium text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Clunkiest Card -->
+          <div>
+            <label class="block text-xs font-semibold text-rose-400 mb-1.5">Clunkiest / Deadest Card</label>
+            <div class="flex gap-2">
+              <select id="clunky-preset" class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-2.5 text-xs font-medium text-gray-200 focus:border-rose-500 focus:outline-none">
+                <option value="">Quick Pick...</option>
+              </select>
+              <input type="text" id="clunky-card" placeholder="Or type card name..." class="w-1/2 h-11 bg-[#121316] border border-[#2E323D] rounded-xl px-3 text-xs font-medium text-white placeholder-gray-500 focus:border-rose-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- #1 Habit to Drill -->
+          <div>
+            <label for="habit-drill" class="block text-xs font-semibold text-amber-400 mb-1.5">#1 Habit to Drill This Week</label>
+            <textarea
+              id="habit-drill"
+              rows="2"
+              placeholder="e.g., Hold 2 Runes on T3 instead of tapping out for 3-drop when opponent has open Chaos/Calm..."
+              class="w-full bg-[#121316] border border-[#2E323D] rounded-xl p-3 text-xs text-white placeholder-gray-500 focus:border-amber-500 focus:outline-none resize-none leading-relaxed"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Export & Data Management Actions -->
+        <div class="space-y-2.5 pt-1">
+          <!-- Primary Copy Button -->
+          <button
+            id="btn-copy-report"
+            type="button"
+            class="w-full h-12 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 tap-scale transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span>Copy Formatted Keep Report</span>
+          </button>
+
+          <!-- Preview Toggle -->
+          <button
+            id="btn-toggle-preview"
+            type="button"
+            class="w-full h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-semibold text-xs flex items-center justify-center gap-2 tap-scale transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span id="preview-btn-label">Preview Export Text</span>
+          </button>
+
+          <!-- Collapsible Text Preview Box -->
+          <div id="export-preview-box" class="hidden">
+            <pre id="export-preview-content" class="bg-[#0D0E11] border border-[#2E323D] rounded-xl p-3 text-[11px] font-mono text-gray-300 whitespace-pre-wrap overflow-x-auto max-h-64 leading-relaxed"></pre>
+          </div>
+
+          <!-- JSON Backup / Import / Reset Row -->
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button
+              id="btn-export-json"
+              type="button"
+              class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>JSON Out</span>
+            </button>
+
+            <label class="h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span>JSON In</span>
+              <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+            </label>
+
+            <button
+              id="btn-reset-modal"
+              type="button"
+              class="h-11 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-rose-400 font-semibold text-xs flex items-center justify-center gap-1.5 tap-scale cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              <span>Reset Night</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR (Mobile Thumb-Zone) -->
+    <nav class="fixed bottom-0 w-full max-w-[480px] z-30 bg-[#121316]/95 backdrop-blur-md border-t border-[#2E323D] px-3 py-2 noxus-glow">
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-tab="goals"
+          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale bg-rose-500/15 text-rose-400 border border-rose-500/30"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-[11px] font-bold tracking-tight">Goals</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="rounds"
+          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-[11px] font-bold tracking-tight">Rounds (1–4)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="summary"
+          class="nav-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer tap-scale text-gray-400 hover:text-gray-200 border border-transparent"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="text-[11px] font-bold tracking-tight">Summary</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+      <div class="bg-[#252830] border border-amber-500/40 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Copied to clipboard!</span>
+      </div>
+    </div>
+
+    <!-- RESET NIGHT CONFIRMATION MODAL (No browser confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-[360px] bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Reset Tonight's Log?</h3>
+            <p class="text-xs text-gray-400 mt-0.5">This clears all 4 rounds, goals, and notes for a fresh Nexus Night.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            id="btn-cancel-reset"
+            type="button"
+            class="h-11 rounded-xl bg-[#252830] hover:bg-[#2E323D] text-gray-200 font-semibold text-xs cursor-pointer tap-scale"
+          >
+            Cancel
+          </button>
+          <button
+            id="btn-confirm-reset"
+            type="button"
+            class="h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer tap-scale"
+          >
+            Yes, Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & STATE MANAGEMENT                      -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * Riftbound Match Logger — Draven, Glorious Executioner
+     * Self-contained localStorage persistence, tactile radio groups, and formatted Keep export.
+     */
+
+    const STORAGE_KEY = 'riftbound_draven_logger_v1';
+
+    // Domain Constants tailored to user's Draven list & post-Radiance S/A-tier meta
+    const TOP_META_LEGENDS = [
+      'Vex', 'Lillia', 'Irelia', 'Kennen',
+      'Rengar', 'Sett', 'Fiora', 'Azir',
+      'Nasus', 'Diana', 'Master Yi', 'Rek\'Sai',
+      'LeBlanc', 'Other'
+    ];
+
+    const OUT_CARDS = [
+      { name: 'Boots of Swiftness', max: 3 },
+      { name: 'Edge of Night', max: 2 },
+      { name: 'Gust', max: 2 },
+      { name: 'Switcheroo', max: 2 },
+      { name: 'Vex, Apathetic', max: 3 },
+      { name: 'Pyke, Returned', max: 3 },
+      { name: 'Reckless Innovator', max: 3 },
+      { name: 'Bedeviling Stranger', max: 3 }
+    ];
+
+    const IN_CARDS = [
+      { name: 'Falling Star', max: 2 },
+      { name: 'Star-Crossed', max: 2 },
+      { name: 'Abandon', max: 2 },
+      { name: 'An Offer You Can\'t Refuse', max: 2 },
+      { name: 'Against the Odds', max: 1 },
+      { name: 'Hard Bargain', max: 1 },
+      { name: 'Ravenbloom Prefect', max: 3 },
+      { name: 'Decree of Rage', max: 2 }
+    ];
+
+    const ALL_DRAVEN_CARDS = [
+      'Draven, Showboat',
+      'Kai\'Sa, Survivor',
+      'Evelynn, Entrancing',
+      'Pyke, Returned',
+      'Vex, Apathetic',
+      'Ferrous Forerunner',
+      'Reckless Innovator',
+      'Bedeviling Stranger',
+      'Tideturner',
+      'Spinning Axe',
+      'Rebuke',
+      'Gust',
+      'Switcheroo',
+      'Boots of Swiftness',
+      'Edge of Night',
+      'Falling Star',
+      'Star-Crossed',
+      'Abandon',
+      'An Offer You Can\'t Refuse',
+      'Ravenbloom Prefect',
+      'Decree of Rage'
+    ];
+
+    const GOALS_CONFIG = [
+      {
+        id: 'goal_blind_showdowns',
+        title: '1. Zero Blind Showdowns',
+        tag: 'Pre-Combat',
+        desc: 'Check opponent\'s open Runes/Domains + own Reaction tricks before committing; keep whiffed combats at 1 or fewer per match.'
+      },
+      {
+        id: 'goal_fury_gear',
+        title: '2. Audit Fury Runes & Gear',
+        tag: 'Resource',
+        desc: 'Track Rune recycles for Fury Power (Kai\'Sa, Spinning Axe, Falling Star) and dead Gear draws (Boots of Swiftness / Edge of Night).'
+      },
+      {
+        id: 'goal_battlefield_starcrossed',
+        title: '3. Test Battlefield & Star-Crossed',
+        tag: 'Tech Test',
+        desc: 'Track who triggers the going-first Battlefield hold bonus; test Star-Crossed bouncing a cheap 2-drop (Reckless Innovator / Tideturner) vs. opponent commitments.'
+      },
+      {
+        id: 'goal_rewind_snapshot',
+        title: '4. 1 Rewind Snapshot / Match',
+        tag: 'Post-Round',
+        desc: 'Log G1/G2 Key Turn + 1 Takeaway immediately after signing the slip; snap a photo of one tricky board state.'
+      }
+    ];
+
+    // Helper: Get local YYYY-MM-DD string
+    function getTodayDateString() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    // Helper: Create blank round object
+    function createEmptyRound(roundNumber) {
+      return {
+        id: `round_${roundNumber}_${Date.now()}`,
+        number: roundNumber,
+        opponentLegend: '',
+        customLegend: '',
+        result: '',       // 'Win' | 'Loss' | 'Draw' | ''
+        score: '',        // '2-0' | '2-1' | '1-2' | '0-2' | ''
+        playDraw: '',     // '1st' | '2nd' | ''
+        battlefield: '',  // 'Grove of the God-Willow' | 'Amateur Recital' | 'Other' | ''
+        holdTriggeredBy: '', // 'Me' | 'Opponent' | 'Neither' | ''
+        whiffedCombats: 0,
+        furyRuneIssues: 0,
+        deadGearDraws: 0,
+        sbOut: {}, // { [cardName]: quantity }
+        sbIn: {},  // { [cardName]: quantity }
+        g1Turn: '',
+        g2Turn: '',
+        takeaway: ''
+      };
+    }
+
+    // Helper: Normalize legacy array sideboard format into { [cardName]: count } object
+    function normalizeSideboardMap(sbField) {
+      if (!sbField) return {};
+      if (Array.isArray(sbField)) {
+        const map = {};
+        sbField.forEach(item => {
+          if (typeof item === 'string') {
+            map[item] = (map[item] || 0) + 1;
+          }
+        });
+        return map;
+      }
+      if (typeof sbField === 'object') {
+        return { ...sbField };
+      }
+      return {};
+    }
+
+    // Helper: Sum total cards in a sideboard map
+    function getSideboardTotalCount(sbMap) {
+      return Object.values(normalizeSideboardMap(sbMap)).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    }
+
+    // Helper: Format sideboard map into clean string (e.g., "2x Boots of Swiftness, 1x Gust")
+    function formatSideboardList(sbMap) {
+      const normalized = normalizeSideboardMap(sbMap);
+      const entries = Object.entries(normalized).filter(([, qty]) => qty > 0);
+      if (entries.length === 0) return 'None';
+      return entries.map(([name, qty]) => (qty > 1 ? `${qty}x ${name}` : name)).join(', ');
+    }
+
+    // Default initial state
+    function getDefaultState() {
+      return {
+        eventName: 'Nexus Night',
+        eventDate: getTodayDateString(),
+        activeTab: 'goals',
+        activeRoundIndex: 0,
+        goals: {
+          goal_blind_showdowns: false,
+          goal_fury_gear: false,
+          goal_battlefield_starcrossed: false,
+          goal_rewind_snapshot: false
+        },
+        rounds: [
+          createEmptyRound(1),
+          createEmptyRound(2),
+          createEmptyRound(3),
+          createEmptyRound(4)
+        ],
+        summary: {
+          mvpCard: '',
+          clunkyCard: '',
+          habitToDrill: ''
+        }
+      };
+    }
+
+    // Global State
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        // Merge safely with defaults in case of schema additions
+        const def = getDefaultState();
+        const normalizedRounds = Array.isArray(parsed.rounds) && parsed.rounds.length > 0
+          ? parsed.rounds.map(r => ({
+              ...r,
+              sbOut: normalizeSideboardMap(r.sbOut),
+              sbIn: normalizeSideboardMap(r.sbIn)
+            }))
+          : def.rounds;
+        return {
+          ...def,
+          ...parsed,
+          goals: { ...def.goals, ...(parsed.goals || {}) },
+          summary: { ...def.summary, ...(parsed.summary || {}) },
+          rounds: normalizedRounds
+        };
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashSavedIndicator();
+        updateHeaderStats();
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function flashSavedIndicator() {
+      const el = document.getElementById('save-indicator');
+      if (!el) return;
+      el.classList.add('border-emerald-400/60', 'bg-emerald-500/20');
+      setTimeout(() => {
+        el.classList.remove('border-emerald-400/60', 'bg-emerald-500/20');
+      }, 350);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================
+    // HEADER STATS & NAVIGATION
+    // =========================================================
+    function updateHeaderStats() {
+      let wins = 0;
+      let losses = 0;
+      let draws = 0;
+      let totalWhiffs = 0;
+
+      state.rounds.forEach(r => {
+        if (r.result === 'Win') wins++;
+        else if (r.result === 'Loss') losses++;
+        else if (r.result === 'Draw') draws++;
+        totalWhiffs += (Number(r.whiffedCombats) || 0);
+      });
+
+      const totalDecided = wins + losses + draws;
+      const recordEl = document.getElementById('stat-record');
+      recordEl.textContent = draws > 0 ? `${wins}W-${losses}L-${draws}D` : `${wins}W - ${losses}L`;
+
+      const winrateEl = document.getElementById('stat-winrate');
+      if (totalDecided === 0) {
+        winrateEl.textContent = '—';
+      } else {
+        const pct = Math.round((wins / totalDecided) * 100);
+        winrateEl.textContent = `${pct}%`;
+      }
+
+      const whiffsEl = document.getElementById('stat-whiffs');
+      whiffsEl.textContent = totalWhiffs;
+      if (totalWhiffs > state.rounds.filter(r => r.result || r.opponentLegend).length && totalWhiffs > 0) {
+        whiffsEl.className = 'text-xs font-extrabold text-rose-400 mt-0.5';
+      } else {
+        whiffsEl.className = 'text-xs font-extrabold text-gray-200 mt-0.5';
+      }
+
+      const completedGoals = Object.values(state.goals).filter(Boolean).length;
+      document.getElementById('stat-goals').textContent = `${completedGoals} / 4`;
+      const goalsBadge = document.getElementById('goals-badge');
+      if (goalsBadge) {
+        goalsBadge.textContent = `${completedGoals} of 4 Done`;
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      // Toggle Sections
+      document.getElementById('tab-goals').classList.toggle('hidden', tabName !== 'goals');
+      document.getElementById('tab-rounds').classList.toggle('hidden', tabName !== 'rounds');
+      document.getElementById('tab-summary').classList.toggle('hidden', tabName !== 'summary');
+
+      // Update Nav Buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.classList.add('bg-rose-500/15', 'text-rose-400', 'border-rose-500/30');
+          btn.classList.remove('text-gray-400', 'border-transparent');
+        } else {
+          btn.classList.remove('bg-rose-500/15', 'text-rose-400', 'border-rose-500/30');
+          btn.classList.add('text-gray-400', 'border-transparent');
+        }
+      });
+
+      if (tabName === 'rounds') {
+        renderRoundTabs();
+        renderActiveRound();
+      } else if (tabName === 'summary') {
+        renderSummaryTab();
+      }
+    }
+
+    // =========================================================
+    // TAB 1: TONIGHT'S GOALS RENDERER
+    // =========================================================
+    function renderGoals() {
+      const container = document.getElementById('goals-list');
+      container.innerHTML = '';
+
+      GOALS_CONFIG.forEach(goal => {
+        const checked = !!state.goals[goal.id];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `w-full text-left p-4 rounded-2xl border transition-all tap-scale cursor-pointer flex items-start gap-3.5 ${
+          checked
+            ? 'bg-emerald-950/25 border-emerald-500/40 shadow-sm'
+            : 'bg-[#1C1E24] border-[#2E323D] hover:border-gray-600'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-6 h-6 rounded-lg mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
+            checked
+              ? 'bg-emerald-500 text-gray-950'
+              : 'bg-[#121316] border-2 border-gray-600 text-transparent'
+          }">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-sm font-bold ${checked ? 'text-emerald-300 line-through decoration-emerald-500/60' : 'text-white'}">
+                ${goal.title}
+              </span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md shrink-0 ${
+                checked
+                  ? 'bg-emerald-500/20 text-emerald-300'
+                  : 'bg-[#252830] text-amber-400 border border-[#2E323D]'
+              }">
+                ${goal.tag}
+              </span>
+            </div>
+            <p class="text-xs leading-relaxed ${checked ? 'text-gray-400' : 'text-gray-300'}">
+              ${goal.desc}
+            </p>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          state.goals[goal.id] = !state.goals[goal.id];
+          saveState();
+          renderGoals();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // TAB 2: ROUNDS LOGGER RENDERER
+    // =========================================================
+    function renderRoundTabs() {
+      const bar = document.getElementById('round-tabs-bar');
+      bar.innerHTML = '';
+
+      state.rounds.forEach((round, idx) => {
+        const isActive = idx === state.activeRoundIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        // Result status dot color
+        let dotHtml = '';
+        if (round.result === 'Win') {
+          dotHtml = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>';
+        } else if (round.result === 'Loss') {
+          dotHtml = '<span class="w-2 h-2 rounded-full bg-rose-500"></span>';
+        } else if (round.result === 'Draw') {
+          dotHtml = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>';
+        }
+
+        btn.className = `h-11 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all tap-scale cursor-pointer border ${
+          isActive
+            ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white border-rose-400/50 shadow-md'
+            : 'bg-[#1C1E24] text-gray-300 border-[#2E323D] hover:bg-[#252830]'
+        }`;
+
+        const oppShort = round.opponentLegend === 'Other'
+          ? (round.customLegend ? ` • ${round.customLegend.slice(0, 8)}` : '')
+          : (round.opponentLegend ? ` • ${round.opponentLegend}` : '');
+
+        btn.innerHTML = `
+          ${dotHtml}
+          <span>R${round.number}${oppShort}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.activeRoundIndex = idx;
+          saveState();
+          renderRoundTabs();
+          renderActiveRound();
+        });
+
+        bar.appendChild(btn);
+      });
+
+      // "+ Add Round" button (for Top Cut / 5th round)
+      if (state.rounds.length < 8) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'h-11 px-3 rounded-xl font-bold text-xs flex items-center gap-1 shrink-0 bg-[#1C1E24] hover:bg-[#252830] text-amber-400 border border-dashed border-amber-500/40 tap-scale cursor-pointer';
+        addBtn.innerHTML = `<span>+ Round</span>`;
+        addBtn.addEventListener('click', () => {
+          const nextNum = state.rounds.length + 1;
+          state.rounds.push(createEmptyRound(nextNum));
+          state.activeRoundIndex = state.rounds.length - 1;
+          saveState();
+          renderRoundTabs();
+          renderActiveRound();
+          showToast(`Added Round ${nextNum}`);
+        });
+        bar.appendChild(addBtn);
+      }
+    }
+
+    // Helper to build a true accessible Radio Group rendered as tactile segmented buttons
+    function createRadioGroup({ name, options, currentValue, onChange, colorMapper }) {
+      const wrapper = document.createElement('div');
+      const cols = options.length <= 3 ? `grid-cols-${options.length}` : 'grid-cols-4';
+      wrapper.className = `grid ${cols} gap-2`;
+      wrapper.setAttribute('role', 'radiogroup');
+
+      options.forEach(opt => {
+        const isSelected = currentValue === opt.value;
+        const label = document.createElement('label');
+        label.className = 'cursor-pointer select-none';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = name;
+        input.value = opt.value;
+        input.checked = isSelected;
+        input.className = 'sr-only';
+
+        const pill = document.createElement('div');
+        const activeClasses = colorMapper
+          ? colorMapper(opt.value, isSelected)
+          : (isSelected
+              ? 'bg-amber-500 text-gray-950 border-amber-400 font-extrabold shadow-sm'
+              : 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold');
+
+        pill.className = `min-h-[44px] px-2 py-2 rounded-xl border text-xs text-center flex items-center justify-center transition-all tap-scale leading-tight ${activeClasses}`;
+        pill.textContent = opt.label;
+
+        label.addEventListener('click', (e) => {
+          e.preventDefault();
+          onChange(isSelected ? '' : opt.value);
+        });
+
+        label.appendChild(input);
+        label.appendChild(pill);
+        wrapper.appendChild(label);
+      });
+
+      return wrapper;
+    }
+
+    function renderActiveRound() {
+      const container = document.getElementById('round-form-container');
+      const r = state.rounds[state.activeRoundIndex];
+      if (!r) return;
+
+      container.innerHTML = '';
+
+      // 1. OPPONENT LEGEND CARD
+      const oppCard = document.createElement('div');
+      oppCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3';
+      oppCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Round ${r.number} • Opponent Legend</span>
+          ${r.opponentLegend ? `<span class="text-xs font-bold text-amber-400">${r.opponentLegend === 'Other' ? (r.customLegend || 'Other') : r.opponentLegend}</span>` : ''}
+        </div>
+      `;
+
+      // Quick-tap Meta Legend Pills
+      const legendGrid = document.createElement('div');
+      legendGrid.className = 'flex flex-wrap gap-1.5';
+      TOP_META_LEGENDS.forEach(legend => {
+        const active = r.opponentLegend === legend;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `h-9 px-3 rounded-xl text-xs font-semibold border transition-all tap-scale cursor-pointer ${
+          active
+            ? 'bg-rose-600 text-white border-rose-400 shadow-sm font-bold'
+            : 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-500'
+        }`;
+        pill.textContent = legend;
+        pill.addEventListener('click', () => {
+          r.opponentLegend = active ? '' : legend;
+          saveState();
+          renderRoundTabs();
+          renderActiveRound();
+        });
+        legendGrid.appendChild(pill);
+      });
+      oppCard.appendChild(legendGrid);
+
+      // Custom text input if "Other" selected
+      if (r.opponentLegend === 'Other') {
+        const customInput = document.createElement('input');
+        customInput.type = 'text';
+        customInput.value = r.customLegend || '';
+        customInput.placeholder = 'Enter opponent Legend name...';
+        customInput.className = 'w-full h-11 bg-[#121316] border border-amber-500/50 rounded-xl px-3 text-xs font-semibold text-white placeholder-gray-500 focus:outline-none';
+        customInput.addEventListener('input', (e) => {
+          r.customLegend = e.target.value;
+          saveState();
+          renderRoundTabs();
+        });
+        oppCard.appendChild(customInput);
+      }
+
+      container.appendChild(oppCard);
+
+      // 2. OUTCOME & TEMPO RADIO BUTTON GROUPS
+      const outcomeCard = document.createElement('div');
+      outcomeCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
+
+      // Match Result Radio Group
+      const resBlock = document.createElement('div');
+      resBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Match Result</label>`;
+      resBlock.appendChild(createRadioGroup({
+        name: `result_${r.id}`,
+        options: [
+          { label: 'Win', value: 'Win' },
+          { label: 'Loss', value: 'Loss' },
+          { label: 'Draw', value: 'Draw' }
+        ],
+        currentValue: r.result,
+        colorMapper: (val, selected) => {
+          if (!selected) return 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold';
+          if (val === 'Win') return 'bg-emerald-600 text-white border-emerald-400 font-extrabold shadow-md shadow-emerald-950/50';
+          if (val === 'Loss') return 'bg-rose-600 text-white border-rose-400 font-extrabold shadow-md shadow-rose-950/50';
+          return 'bg-amber-500 text-gray-950 border-amber-300 font-extrabold shadow-md';
+        },
+        onChange: (val) => {
+          r.result = val;
+          // Auto-suggest score if empty
+          if (!r.score) {
+            if (val === 'Win') r.score = '2-0';
+            if (val === 'Loss') r.score = '0-2';
+          }
+          saveState();
+          renderRoundTabs();
+          renderActiveRound();
+        }
+      }));
+      outcomeCard.appendChild(resBlock);
+
+      // Game Score Radio Group
+      const scoreBlock = document.createElement('div');
+      scoreBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Game Score</label>`;
+      scoreBlock.appendChild(createRadioGroup({
+        name: `score_${r.id}`,
+        options: [
+          { label: '2 – 0', value: '2-0' },
+          { label: '2 – 1', value: '2-1' },
+          { label: '1 – 2', value: '1-2' },
+          { label: '0 – 2', value: '0-2' }
+        ],
+        currentValue: r.score,
+        onChange: (val) => {
+          r.score = val;
+          saveState();
+          renderActiveRound();
+        }
+      }));
+      outcomeCard.appendChild(scoreBlock);
+
+      // Play / Draw Radio Group
+      const pdBlock = document.createElement('div');
+      pdBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Play / Draw (Game 1)</label>`;
+      pdBlock.appendChild(createRadioGroup({
+        name: `playdraw_${r.id}`,
+        options: [
+          { label: '1st (On Play)', value: '1st' },
+          { label: '2nd (On Draw)', value: '2nd' }
+        ],
+        currentValue: r.playDraw,
+        onChange: (val) => {
+          r.playDraw = val;
+          saveState();
+          renderActiveRound();
+        }
+      }));
+      outcomeCard.appendChild(pdBlock);
+
+      container.appendChild(outcomeCard);
+
+      // 3. BATTLEFIELD & HOLD TRACKING RADIO GROUPS
+      const bfCard = document.createElement('div');
+      bfCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
+
+      const bfSelectBlock = document.createElement('div');
+      bfSelectBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Going-First Battlefield Used</label>`;
+      bfSelectBlock.appendChild(createRadioGroup({
+        name: `bf_${r.id}`,
+        options: [
+          { label: 'Grove Willow', value: 'Grove of the God-Willow' },
+          { label: 'Amateur Recital', value: 'Amateur Recital' },
+          { label: 'Other', value: 'Other' }
+        ],
+        currentValue: r.battlefield,
+        onChange: (val) => {
+          r.battlefield = val;
+          saveState();
+          renderActiveRound();
+        }
+      }));
+      bfCard.appendChild(bfSelectBlock);
+
+      const holdBlock = document.createElement('div');
+      holdBlock.innerHTML = `<label class="block text-xs font-bold text-gray-300 mb-2">Battlefield Hold Triggered By</label>`;
+      holdBlock.appendChild(createRadioGroup({
+        name: `hold_${r.id}`,
+        options: [
+          { label: 'Me', value: 'Me' },
+          { label: 'Opponent', value: 'Opponent' },
+          { label: 'Neither', value: 'Neither' }
+        ],
+        currentValue: r.holdTriggeredBy,
+        colorMapper: (val, selected) => {
+          if (!selected) return 'bg-[#121316] text-gray-300 border-[#2E323D] hover:border-gray-600 font-semibold';
+          if (val === 'Me') return 'bg-emerald-600 text-white border-emerald-400 font-extrabold';
+          if (val === 'Opponent') return 'bg-rose-600 text-white border-rose-400 font-extrabold';
+          return 'bg-gray-600 text-white border-gray-400 font-extrabold';
+        },
+        onChange: (val) => {
+          r.holdTriggeredBy = val;
+          saveState();
+          renderActiveRound();
+        }
+      }));
+      bfCard.appendChild(holdBlock);
+
+      container.appendChild(bfCard);
+
+      // 4. DIAGNOSTIC STEPPER COUNTERS
+      const countersCard = document.createElement('div');
+      countersCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3';
+      countersCard.innerHTML = `<span class="block text-xs font-bold uppercase tracking-wider text-amber-400">Draven Engine & Ratio Audits</span>`;
+
+      const steppers = [
+        {
+          key: 'whiffedCombats',
+          label: 'Whiffed Combats',
+          sub: 'Goal: ≤ 1 per match',
+          warnThreshold: 1
+        },
+        {
+          key: 'furyRuneIssues',
+          label: 'Fury Rune Screw / Recycles',
+          sub: 'Stuck paying Fury Power',
+          warnThreshold: 1
+        },
+        {
+          key: 'deadGearDraws',
+          label: 'Dead Gear Draws',
+          sub: 'Boots / Edge with no unit',
+          warnThreshold: 1
+        }
+      ];
+
+      steppers.forEach(item => {
+        const val = Number(r[item.key]) || 0;
+        const isWarn = val > item.warnThreshold;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border ${
+          isWarn ? 'bg-rose-950/30 border-rose-500/40' : 'bg-[#121316] border-[#2E323D]'
+        }`;
+
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-bold ${isWarn ? 'text-rose-300' : 'text-gray-100'}">${item.label}</div>
+            <div class="text-[11px] text-gray-400">${item.sub}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="dec" class="w-11 h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-gray-200 font-extrabold text-base flex items-center justify-center tap-scale cursor-pointer">−</button>
+            <span class="w-7 text-center text-sm font-extrabold ${isWarn ? 'text-rose-400' : 'text-white'}">${val}</span>
+            <button type="button" data-action="inc" class="w-11 h-11 rounded-xl bg-[#1C1E24] hover:bg-[#252830] border border-[#2E323D] text-amber-400 font-extrabold text-base flex items-center justify-center tap-scale cursor-pointer">+</button>
+          </div>
+        `;
+
+        row.querySelector('[data-action="dec"]').addEventListener('click', () => {
+          r[item.key] = Math.max(0, (Number(r[item.key]) || 0) - 1);
+          saveState();
+          renderActiveRound();
+        });
+        row.querySelector('[data-action="inc"]').addEventListener('click', () => {
+          r[item.key] = (Number(r[item.key]) || 0) + 1;
+          saveState();
+          renderActiveRound();
+        });
+
+        countersCard.appendChild(row);
+      });
+
+      container.appendChild(countersCard);
+
+      // 5. SIDEBOARD QUICK-PICKER CHIPS
+      r.sbOut = normalizeSideboardMap(r.sbOut);
+      r.sbIn = normalizeSideboardMap(r.sbIn);
+      const totalOut = getSideboardTotalCount(r.sbOut);
+      const totalIn = getSideboardTotalCount(r.sbIn);
+
+      const sbCard = document.createElement('div');
+      sbCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-4';
+      sbCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Sideboard Plan (G2 / G3)</span>
+          <span class="text-[11px] font-semibold ${totalOut !== totalIn ? 'text-amber-400' : 'text-gray-400'}">OUT: ${totalOut} | IN: ${totalIn}</span>
+        </div>
+      `;
+
+      // OUT Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0)
+      const outSection = document.createElement('div');
+      outSection.innerHTML = `<label class="block text-xs font-bold text-rose-400 mb-2">Cards OUT (Tap to cycle 1x–3x)</label>`;
+      const outWrap = document.createElement('div');
+      outWrap.className = 'flex flex-wrap gap-1.5';
+      OUT_CARDS.forEach(cardObj => {
+        const qty = r.sbOut[cardObj.name] || 0;
+        const selected = qty > 0;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
+          selected
+            ? 'bg-rose-600/25 text-rose-200 border-rose-500 font-bold'
+            : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
+        }`;
+        chip.innerHTML = selected
+          ? `<span>− ${qty}x ${cardObj.name}</span>`
+          : `<span>${cardObj.name}</span>`;
+        chip.addEventListener('click', () => {
+          const nextQty = qty >= cardObj.max ? 0 : qty + 1;
+          if (nextQty === 0) {
+            delete r.sbOut[cardObj.name];
+          } else {
+            r.sbOut[cardObj.name] = nextQty;
+          }
+          saveState();
+          renderActiveRound();
+        });
+        outWrap.appendChild(chip);
+      });
+      outSection.appendChild(outWrap);
+      sbCard.appendChild(outSection);
+
+      // IN Chips (Tap cycles 0 -> 1x -> 2x -> max -> 0)
+      const inSection = document.createElement('div');
+      inSection.innerHTML = `<label class="block text-xs font-bold text-emerald-400 mb-2">Cards IN (Tap to cycle 1x–3x)</label>`;
+      const inWrap = document.createElement('div');
+      inWrap.className = 'flex flex-wrap gap-1.5';
+      IN_CARDS.forEach(cardObj => {
+        const qty = r.sbIn[cardObj.name] || 0;
+        const selected = qty > 0;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all tap-scale cursor-pointer flex items-center gap-1 ${
+          selected
+            ? 'bg-emerald-600/25 text-emerald-200 border-emerald-500 font-bold'
+            : 'bg-[#121316] text-gray-400 border-[#2E323D] hover:text-gray-200'
+        }`;
+        chip.innerHTML = selected
+          ? `<span>+ ${qty}x ${cardObj.name}</span>`
+          : `<span>${cardObj.name}</span>`;
+        chip.addEventListener('click', () => {
+          const nextQty = qty >= cardObj.max ? 0 : qty + 1;
+          if (nextQty === 0) {
+            delete r.sbIn[cardObj.name];
+          } else {
+            r.sbIn[cardObj.name] = nextQty;
+          }
+          saveState();
+          renderActiveRound();
+        });
+        inWrap.appendChild(chip);
+      });
+      inSection.appendChild(inWrap);
+      sbCard.appendChild(inSection);
+
+      container.appendChild(sbCard);
+
+      // 6. KEY TURN & TAKEAWAY NOTES
+      const notesCard = document.createElement('div');
+      notesCard.className = 'bg-[#1C1E24] border border-[#2E323D] rounded-2xl p-4 space-y-3.5';
+      notesCard.innerHTML = `<span class="block text-xs font-bold uppercase tracking-wider text-gray-300">Match Notes & Rewind Log</span>`;
+
+      const noteFields = [
+        {
+          key: 'g1Turn',
+          label: 'G1 Key Turn / Decision',
+          placeholder: 'e.g., T3 held 2 Runes instead of playing Vex -> blew out Kai\'Sa swing with Rebuke...'
+        },
+        {
+          key: 'g2Turn',
+          label: 'G2 / G3 Key Turn / Decision',
+          placeholder: 'e.g., Star-Crossed bounced my spent Innovator + their buffed Irelia to steal tempo...'
+        },
+        {
+          key: 'takeaway',
+          label: '1 Takeaway / Fix',
+          placeholder: 'e.g., Don\'t push onto Grove without Spinning Axe backup when opponent holds 2 Chaos...'
+        }
+      ];
+
+      noteFields.forEach(nf => {
+        const block = document.createElement('div');
+        block.innerHTML = `<label class="block text-xs font-semibold text-gray-300 mb-1.5">${nf.label}</label>`;
+        const ta = document.createElement('textarea');
+        ta.rows = 2;
+        ta.value = r[nf.key] || '';
+        ta.placeholder = nf.placeholder;
+        ta.className = 'w-full bg-[#121316] border border-[#2E323D] focus:border-amber-500 rounded-xl p-3 text-xs text-white placeholder-gray-500 focus:outline-none resize-none leading-relaxed';
+        ta.addEventListener('input', (e) => {
+          r[nf.key] = e.target.value;
+          saveState();
+        });
+        block.appendChild(ta);
+        notesCard.appendChild(block);
+      });
+
+      container.appendChild(notesCard);
+    }
+
+    // =========================================================
+    // TAB 3: SUMMARY & EXPORT RENDERER
+    // =========================================================
+    function renderSummaryTab() {
+      // Calculate Automated Insights
+      let playWins = 0, playTotal = 0;
+      let drawWins = 0, drawTotal = 0;
+      let totalWhiffs = 0;
+      let totalFuryIssues = 0;
+      let totalDeadGear = 0;
+      let meHolds = 0, oppHolds = 0;
+      let loggedCount = 0;
+
+      state.rounds.forEach(r => {
+        if (r.result || r.opponentLegend) loggedCount++;
+        if (r.playDraw === '1st' && r.result) {
+          playTotal++;
+          if (r.result === 'Win') playWins++;
+        }
+        if (r.playDraw === '2nd' && r.result) {
+          drawTotal++;
+          if (r.result === 'Win') drawWins++;
+        }
+        totalWhiffs += (Number(r.whiffedCombats) || 0);
+        totalFuryIssues += (Number(r.furyRuneIssues) || 0);
+        totalDeadGear += (Number(r.deadGearDraws) || 0);
+        if (r.holdTriggeredBy === 'Me') meHolds++;
+        if (r.holdTriggeredBy === 'Opponent') oppHolds++;
+      });
+
+      document.getElementById('insight-matches-count').textContent = `${loggedCount} Round${loggedCount === 1 ? '' : 's'} Active`;
+
+      const playPct = playTotal > 0 ? `${Math.round((playWins / playTotal) * 100)}% (${playWins}-${playTotal - playWins})` : '—';
+      const drawPct = drawTotal > 0 ? `${Math.round((drawWins / drawTotal) * 100)}% (${drawWins}-${drawTotal - drawWins})` : '—';
+
+      const grid = document.getElementById('automated-insights-grid');
+      grid.innerHTML = `
+        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
+          <div class="text-[11px] text-gray-400 font-medium">On Play (1st) Win Rate</div>
+          <div class="text-sm font-extrabold text-emerald-400 mt-0.5">${playPct}</div>
+        </div>
+        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
+          <div class="text-[11px] text-gray-400 font-medium">On Draw (2nd) Win Rate</div>
+          <div class="text-sm font-extrabold text-amber-400 mt-0.5">${drawPct}</div>
+        </div>
+        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
+          <div class="text-[11px] text-gray-400 font-medium">Whiffed Combats</div>
+          <div class="text-sm font-extrabold ${totalWhiffs > loggedCount && totalWhiffs > 0 ? 'text-rose-400' : 'text-white'} mt-0.5">${totalWhiffs} Total</div>
+        </div>
+        <div class="bg-[#121316] border border-[#2E323D] rounded-xl p-3">
+          <div class="text-[11px] text-gray-400 font-medium">Fury Screw / Dead Gear</div>
+          <div class="text-sm font-extrabold ${totalFuryIssues + totalDeadGear > 2 ? 'text-rose-400' : 'text-white'} mt-0.5">${totalFuryIssues}F / ${totalDeadGear}G</div>
+        </div>
+        <div class="col-span-2 bg-[#121316] border border-[#2E323D] rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-gray-400 font-medium">Going-First Battlefield Hold Advantage</div>
+            <div class="text-xs font-bold text-gray-200 mt-0.5">Me: <span class="text-emerald-400">${meHolds}</span> • Opponent: <span class="text-rose-400">${oppHolds}</span></div>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-1 rounded-lg ${meHolds >= oppHolds ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+            ${meHolds > oppHolds ? '+ Advantage' : (meHolds === oppHolds ? 'Even' : '− Opponent Favored')}
+          </span>
+        </div>
+      `;
+
+      // Sync Summary Inputs
+      document.getElementById('mvp-card').value = state.summary.mvpCard || '';
+      document.getElementById('clunky-card').value = state.summary.clunkyCard || '';
+      document.getElementById('habit-drill').value = state.summary.habitToDrill || '';
+
+      // Update Preview if open
+      const previewBox = document.getElementById('export-preview-box');
+      if (!previewBox.classList.contains('hidden')) {
+        document.getElementById('export-preview-content').textContent = generateFormattedKeepReport();
+      }
+    }
+
+    // Generate clean Markdown / Text matching user's Google Keep Tracker
+    function generateFormattedKeepReport() {
+      let wins = 0, losses = 0, draws = 0;
+      state.rounds.forEach(r => {
+        if (r.result === 'Win') wins++;
+        else if (r.result === 'Loss') losses++;
+        else if (r.result === 'Draw') draws++;
+      });
+
+      const finalRecord = draws > 0 ? `${wins} - ${losses} - ${draws}` : `${wins} - ${losses}`;
+      const lines = [];
+
+      lines.push(`DATE / EVENT: ${state.eventName || 'Nexus Night'} — ${state.eventDate || getTodayDateString()}`);
+      lines.push(`MY DECK: Draven, Glorious Executioner`);
+      lines.push(``);
+      lines.push(`## TONIGHT'S GOALS`);
+      GOALS_CONFIG.forEach(g => {
+        const mark = state.goals[g.id] ? '[x]' : '[ ]';
+        lines.push(`${mark} ${g.title}`);
+      });
+
+      state.rounds.forEach(r => {
+        const oppName = r.opponentLegend === 'Other'
+          ? (r.customLegend || 'Other')
+          : (r.opponentLegend || '[Opponent Legend]');
+        const resStr = r.result || 'W / L';
+        const scoreStr = r.score || '_ - _';
+        const pdStr = r.playDraw || '1st / 2nd';
+        const bfStr = r.battlefield || '—';
+        const holdStr = r.holdTriggeredBy ? ` (Hold: ${r.holdTriggeredBy})` : '';
+        const outStr = formatSideboardList(r.sbOut);
+        const inStr = formatSideboardList(r.sbIn);
+
+        lines.push(``);
+        lines.push(`---`);
+        lines.push(`## ROUND ${r.number} vs. ${oppName}`);
+        lines.push(`Result: ${resStr} (${scoreStr}) | Play/Draw: ${pdStr}`);
+        lines.push(`Battlefield: ${bfStr}${holdStr}`);
+        lines.push(`* G1 Key Turn / Decision: ${r.g1Turn || '—'}`);
+        lines.push(`* Sideboard Plan: OUT: [${outStr}] | IN: [${inStr}]`);
+        lines.push(`* G2/G3 Key Turn / Decision: ${r.g2Turn || '—'}`);
+        lines.push(`* Audits: Whiffed Combats: ${r.whiffedCombats} | Fury Screw: ${r.furyRuneIssues} | Dead Gear: ${r.deadGearDraws}`);
+        lines.push(`* 1 Takeaway / Fix: ${r.takeaway || '—'}`);
+      });
+
+      lines.push(``);
+      lines.push(`---`);
+      lines.push(`## NIGHT SUMMARY`);
+      lines.push(`* Final Record: ${finalRecord}`);
+      lines.push(`* MVP Card: ${state.summary.mvpCard || '—'}`);
+      lines.push(`* Clunkiest Card: ${state.summary.clunkyCard || '—'}`);
+      lines.push(`* #1 Habit to Drill This Week: ${state.summary.habitToDrill || '—'}`);
+
+      return lines.join('\n');
+    }
+
+    // Clipboard copy using reliable textarea + execCommand fallback for iFrame/PWA compatibility
+    function copyTextToClipboard(text) {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'fixed';
+      tempArea.style.top = '-9999px';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, 99999);
+
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(tempArea);
+
+      if (success) {
+        showToast('Copied formatted report for Keep!');
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Copied formatted report for Keep!'))
+          .catch(() => showToast('Could not auto-copy — use Preview box below'));
+      } else {
+        showToast('Could not auto-copy — use Preview box below');
+      }
+    }
+
+    // =========================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =========================================================
+    function initApp() {
+      // Populate Header Inputs
+      const eventNameInput = document.getElementById('event-name');
+      const eventDateInput = document.getElementById('event-date');
+
+      eventNameInput.value = state.eventName || 'Nexus Night';
+      eventDateInput.value = state.eventDate || getTodayDateString();
+
+      eventNameInput.addEventListener('input', (e) => {
+        state.eventName = e.target.value;
+        saveState();
+      });
+
+      eventDateInput.addEventListener('change', (e) => {
+        state.eventDate = e.target.value;
+        saveState();
+      });
+
+      // Populate Card Dropdown Presets in Summary Tab
+      const mvpSelect = document.getElementById('mvp-preset');
+      const clunkySelect = document.getElementById('clunky-preset');
+      ALL_DRAVEN_CARDS.forEach(c => {
+        const opt1 = document.createElement('option');
+        opt1.value = c;
+        opt1.textContent = c;
+        mvpSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c;
+        opt2.textContent = c;
+        clunkySelect.appendChild(opt2);
+      });
+
+      mvpSelect.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.summary.mvpCard = e.target.value;
+          document.getElementById('mvp-card').value = e.target.value;
+          saveState();
+        }
+      });
+
+      clunkySelect.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.summary.clunkyCard = e.target.value;
+          document.getElementById('clunky-card').value = e.target.value;
+          saveState();
+        }
+      });
+
+      document.getElementById('mvp-card').addEventListener('input', (e) => {
+        state.summary.mvpCard = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('clunky-card').addEventListener('input', (e) => {
+        state.summary.clunkyCard = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('habit-drill').addEventListener('input', (e) => {
+        state.summary.habitToDrill = e.target.value;
+        saveState();
+      });
+
+      // Bottom Nav Listeners
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      // Copy Report Button
+      document.getElementById('btn-copy-report').addEventListener('click', () => {
+        const report = generateFormattedKeepReport();
+        copyTextToClipboard(report);
+      });
+
+      // Toggle Preview Box
+      document.getElementById('btn-toggle-preview').addEventListener('click', () => {
+        const box = document.getElementById('export-preview-box');
+        const label = document.getElementById('preview-btn-label');
+        const isHidden = box.classList.contains('hidden');
+        if (isHidden) {
+          document.getElementById('export-preview-content').textContent = generateFormattedKeepReport();
+          box.classList.remove('hidden');
+          label.textContent = 'Hide Export Preview';
+        } else {
+          box.classList.add('hidden');
+          label.textContent = 'Preview Export Text';
+        }
+      });
+
+      // JSON Export
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        try {
+          const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+          const dlAnchor = document.createElement('a');
+          dlAnchor.setAttribute('href', dataStr);
+          dlAnchor.setAttribute('download', `riftbound-draven-${state.eventDate || 'log'}.json`);
+          document.body.appendChild(dlAnchor);
+          dlAnchor.click();
+          dlAnchor.remove();
+          showToast('Exported JSON backup!');
+        } catch (err) {
+          showToast('JSON export failed');
+        }
+      });
+
+      // JSON Import
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            const def = getDefaultState();
+            state = {
+              ...def,
+              ...imported,
+              goals: { ...def.goals, ...(imported.goals || {}) },
+              summary: { ...def.summary, ...(imported.summary || {}) },
+              rounds: Array.isArray(imported.rounds) && imported.rounds.length > 0 ? imported.rounds : def.rounds
+            };
+            saveState();
+            eventNameInput.value = state.eventName;
+            eventDateInput.value = state.eventDate;
+            renderGoals();
+            switchTab(state.activeTab || 'goals');
+            showToast('Imported match log!');
+          } catch (err) {
+            showToast('Invalid JSON file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset Night Modal Controls
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-modal').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state = getDefaultState();
+        saveState();
+        eventNameInput.value = state.eventName;
+        eventDateInput.value = state.eventDate;
+        renderGoals();
+        switchTab('goals');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Cleared for a fresh Nexus Night!');
+      });
+
+      // Initial Render
+      renderGoals();
+      updateHeaderStats();
+      switchTab(state.activeTab || 'goals');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
